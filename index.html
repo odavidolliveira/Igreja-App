@@ -29,6 +29,9 @@ body{font-family:system-ui,Arial,sans-serif;background:#ecfeff;color:#062a33;max
 .divisor{width:48px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--c2),var(--c3));margin:10px auto 0}
 label{display:block;font-size:14px;font-weight:600;color:#0c2d4d;margin:10px 0 4px}
 button.gradiente{background:linear-gradient(90deg,var(--c2),var(--c1));font-weight:700;font-size:18px}
+.campo-senha{position:relative}
+.campo-senha input{padding-right:46px}
+.campo-senha button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:auto;padding:6px 10px;margin:0;background:none;color:#64748b;font-size:18px}
 .logo h1{font-size:34px;color:var(--c4)}.logo h1 b{color:var(--c3)}
 .logo p{color:#475569;font-size:14px;margin-top:4px}
 .cartao{background:#fff;border:1px solid #67e8f9;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(8,145,178,.18)}
@@ -104,7 +107,10 @@ button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
       <label>E-mail</label>
       <input id="login-email" type="email" placeholder="seu@email.com" autocomplete="email">
       <label>Senha</label>
-      <input id="login-senha" type="password" placeholder="••••••••" autocomplete="current-password">
+      <div class="campo-senha">
+        <input id="login-senha" type="password" placeholder="••••••••" autocomplete="current-password">
+        <button type="button" id="btn-olho" onclick="alternarSenha()" title="Mostrar senha">👁</button>
+      </div>
       <button class="gradiente" id="btn-acesso" onclick="acesso()">Entrar →</button>
       <p class="link" id="link-modo" onclick="alternarModo()">Ainda não tem uma conta? <b>Criar conta</b></p>
     </div>
@@ -481,6 +487,12 @@ function alternarModo(){
   msg('');
 }
 function acesso(){if(modoCriar)criarConta();else entrar();}
+function alternarSenha(){
+  var c=$('login-senha');
+  var mostrar=c.type==='password';
+  c.type=mostrar?'text':'password';
+  $('btn-olho').textContent=mostrar?'🙈':'👁';
+}
 function msg(t){$('msg').textContent=t||'';}
 function entrar(){
   var email=$('login-email').value.trim().toLowerCase();
