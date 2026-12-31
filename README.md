@@ -34,7 +34,7 @@ O app começa vazio: nenhuma igreja cadastrada. Quem cria a primeira igreja cada
 
 Tudo local por enquanto (localStorage): contas, igrejas, membros, mural e diário ficam só no aparelho. A sincronização por conta via Supabase vem depois, igual ao Jarvis.
 
-Nenhuma conta de teste: crie sua conta dentro do app.
+Nenhuma conta pronta: crie sua conta dentro do app.
 
 ## Paleta
 
