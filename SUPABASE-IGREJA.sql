@@ -1,11 +1,20 @@
 -- Igreja APP — tabelas e segurança (RLS)
 -- Rodar UMA VEZ no Supabase SQL Editor (mesmo projeto da Rede/Jarvis).
--- Depois disso, os dados do app ficam na conta, não no aparelho:
--- cada conta só vê os seus dados (diário, leituras marcadas, perfil)
--- e as igrejas que ela criou ou entrou. Nada fica no localStorage.
+-- Começa do zero: apaga as 6 tabelas antigas e cria tudo de novo.
+-- Os dados do app ficam na conta, não no aparelho: cada conta só vê
+-- os seus dados (diário, leituras marcadas, perfil) e as igrejas que
+-- ela criou ou entrou. Nada fica no localStorage do aparelho.
+
+-- 0. Limpar tudo antes de criar de novo
+drop table if exists public.igreja_diario cascade;
+drop table if exists public.igreja_lidas cascade;
+drop table if exists public.igreja_membros cascade;
+drop table if exists public.igreja_posts cascade;
+drop table if exists public.igreja_igrejas cascade;
+drop table if exists public.igreja_perfis cascade;
 
 -- 1. Perfil de cada conta (nome, e-mail e data de início da leitura)
-create table if not exists public.igreja_perfis (
+create table public.igreja_perfis (
   usuario_id uuid primary key references auth.users(id) on delete cascade,
   nome text not null,
   email text not null,
@@ -13,7 +22,7 @@ create table if not exists public.igreja_perfis (
 );
 
 -- 2. Igrejas (o id é o nome em formato de link, ex: adebras)
-create table if not exists public.igreja_igrejas (
+create table public.igreja_igrejas (
   id text primary key,
   nome text not null,
   ministerio text not null default '',
@@ -30,7 +39,7 @@ create table if not exists public.igreja_igrejas (
 );
 
 -- 3. Membros de cada igreja (pendente até o pastor aprovar)
-create table if not exists public.igreja_membros (
+create table public.igreja_membros (
   id uuid primary key default gen_random_uuid(),
   igreja_id text not null references public.igreja_igrejas(id) on delete cascade,
   usuario_id uuid references auth.users(id) on delete set null,
@@ -42,7 +51,7 @@ create table if not exists public.igreja_membros (
 );
 
 -- 4. Mural (avisos, cultos, eventos, pedidos de oração)
-create table if not exists public.igreja_posts (
+create table public.igreja_posts (
   id uuid primary key default gen_random_uuid(),
   igreja_id text not null references public.igreja_igrejas(id) on delete cascade,
   cat text not null,
@@ -53,7 +62,7 @@ create table if not exists public.igreja_posts (
 );
 
 -- 5. Diário: só o dono da conta vê o que escreveu (um por dia, por igreja)
-create table if not exists public.igreja_diario (
+create table public.igreja_diario (
   usuario_id uuid not null references auth.users(id) on delete cascade,
   igreja_id text not null references public.igreja_igrejas(id) on delete cascade,
   dia int not null,
@@ -62,7 +71,7 @@ create table if not exists public.igreja_diario (
 );
 
 -- 6. Dias marcados como lidos: um por dia, por conta
-create table if not exists public.igreja_lidas (
+create table public.igreja_lidas (
   usuario_id uuid not null references auth.users(id) on delete cascade,
   dia int not null,
   primary key (usuario_id, dia)
