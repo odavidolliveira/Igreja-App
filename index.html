@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Igreja APP</title>
 <link rel="manifest" href="manifest.json">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <meta name="theme-color" content="#0891b2">
 <style>
 :root{--c1:#0891b2;--c2:#22d3ee;--c3:#06b6d4;--c4:#0c4a6e}
@@ -30,8 +31,9 @@ body{font-family:system-ui,Arial,sans-serif;background:#ecfeff;color:#062a33;max
 label{display:block;font-size:14px;font-weight:600;color:#0c2d4d;margin:10px 0 4px}
 button.gradiente{background:linear-gradient(90deg,var(--c2),var(--c1));font-weight:700;font-size:18px}
 .campo-senha{position:relative}
-.campo-senha input{padding-right:46px}
-.campo-senha button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:auto;padding:6px 10px;margin:0;background:none;color:#64748b;font-size:18px}
+.campo-senha input{padding-right:84px}
+.campo-senha button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:auto;padding:6px 10px;margin:0;background:none;color:#64748b}
+.campo-senha button svg{width:22px;height:22px;display:block}
 .logo h1{font-size:34px;color:var(--c4)}.logo h1 b{color:var(--c3)}
 .logo p{color:#475569;font-size:14px;margin-top:4px}
 .cartao{background:#fff;border:1px solid #67e8f9;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(8,145,178,.18)}
@@ -39,13 +41,12 @@ button.gradiente{background:linear-gradient(90deg,var(--c2),var(--c1));font-weig
 .cartao p{font-size:14px;line-height:1.5;color:#334155}
 input,textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid #67e8f9;background:#ecfeff;margin-bottom:8px;font-size:15px;font-family:inherit;color:#062a33}
 textarea{min-height:90px;resize:vertical}
-button{width:100%;padding:13px;border-radius:999px;border:0;background:var(--c1);color:#fff;font-size:16px;cursor:pointer;margin-bottom:8px}
+button{width:100%;padding:13px;border-radius:999px;border:0;background:var(--c1);color:#fff;font-size:16px;cursor:pointer;margin-bottom:8px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button.claro{background:#cffafe;color:var(--c1);border:1px solid var(--c2)}
 button.pequeno{width:auto;padding:8px 16px;font-size:13px;margin:0 4px 0 0}
 button.vermelho{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
 button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
-.opcao{display:block;width:100%;text-align:left;background:#fff;border:2px solid #67e8f9;border-radius:16px;padding:18px;margin-bottom:12px;cursor:pointer;box-shadow:0 2px 10px rgba(8,145,178,.15)}
-.opcao .icone{font-size:34px}
+.opcao{display:block;width:100%;text-align:left;background:#fff;border:2px solid #67e8f9;border-radius:16px;padding:18px;margin-bottom:12px;cursor:pointer;box-shadow:0 2px 10px rgba(8,145,178,.15);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .opcao b{display:block;font-size:19px;color:var(--c1);margin:6px 0 4px}
 .opcao span{font-size:14px;color:#475569;line-height:1.4}
 .leitura{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;border-radius:16px;padding:16px;margin-bottom:14px}
@@ -67,7 +68,7 @@ button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
 .qr{display:block;margin:10px auto;width:150px;height:150px;border:2px dashed var(--c2);border-radius:12px;background:#fff;padding:6px}
 .centro{text-align:center}
 .pequeno{font-size:12px;color:#64748b;text-align:center;padding:0 16px 16px;line-height:1.5}
-.link{color:var(--c1);text-align:center;font-size:14px;cursor:pointer}
+.link{color:var(--c1);text-align:center;font-size:14px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #msg{color:#b91c1c;font-size:14px;text-align:center;min-height:18px;margin-bottom:6px}
 .topo-igreja{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px 0}
 .topo-igreja .sair{width:auto;padding:8px 16px;font-size:13px;margin:0;background:#cffafe;color:var(--c1);border:1px solid var(--c2)}
@@ -109,24 +110,27 @@ button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
       <label>Senha</label>
       <div class="campo-senha">
         <input id="login-senha" type="password" placeholder="••••••••" autocomplete="current-password">
-        <button type="button" id="btn-olho" onclick="alternarSenha()" title="Mostrar senha">👁</button>
+        <button type="button" id="btn-olho" onclick="alternarSenha()" title="Mostrar senha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
       <button class="gradiente" id="btn-acesso" onclick="acesso()">Entrar →</button>
       <p class="link" id="link-modo" onclick="alternarModo()">Ainda não tem uma conta? <b>Criar conta</b></p>
+      <p class="link" onclick="esqueciSenha()">Esqueci a senha</p>
     </div>
     <p class="pequeno">Versão 1.0.0</p>
   </div>
 </div>
 
-<!-- TELA 1B: CONTA CRIADA -->
+<!-- TELA 1B: CONFIRMAR E-MAIL -->
 <div class="tela" id="tela-confirmacao">
-  <div class="logo"><h1>Igreja <b>APP</b></h1><p>Bem-vindo</p></div>
+  <div class="logo"><h1>Igreja <b>APP</b></h1><p>Confirme seu e-mail</p></div>
   <div class="rolagem">
     <div class="cartao centro">
-      <div style="font-size:44px">✅</div>
-      <h2>Conta criada</h2>
-      <p style="margin-top:10px">Sua conta está pronta. Toque no botão abaixo para entrar.</p>
-      <button class="gradiente" onclick="confirmarEmail()" style="margin-top:12px">Entrar →</button>
+      <h2>Enviamos uma confirmação para o seu e-mail</h2>
+      <p>Abra seu e-mail <b id="email-confirmacao"></b>, toque no link de confirmação e volte aqui.</p>
+      <p style="margin-top:10px">É pelo e-mail que você confirma a conta e troca a senha depois.</p>
+      <div id="msg-confirmacao"></div>
+      <button class="gradiente" onclick="confirmarEmail()" style="margin-top:12px">Já confirmei, entrar →</button>
+      <p class="link" onclick="reenviarEmail()">Reenviar e-mail de confirmação</p>
       <p class="link" onclick="mostrar('tela-login')">Voltar ao login</p>
     </div>
   </div>
@@ -137,12 +141,10 @@ button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
   <div class="logo"><h1>Igreja <b>APP</b></h1><p id="ola">O que você quer fazer?</p></div>
   <div class="rolagem">
     <button class="opcao" onclick="mostrar('tela-criar')">
-      <span class="icone">⛪</span>
       <b>Criar a igreja</b>
       <span>Cadastre sua igreja e seja o dono dela</span>
     </button>
     <button class="opcao" onclick="mostrar('tela-entrar')">
-      <span class="icone">🔍</span>
       <b>Entrar em uma igreja</b>
       <span>Busque pelo nome ou escaneie o QR Code</span>
     </button>
@@ -155,7 +157,7 @@ button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
   <div class="logo"><h1>Igreja <b>APP</b></h1><p>Perfil da igreja</p></div>
   <div class="rolagem">
     <div class="cartao">
-      <h2>⛪ Criar a igreja</h2>
+      <h2>Criar a igreja</h2>
       <p>Quem cria a igreja vira o dono dela, o pastor titular: só ele edita, aprova e exclui, sem aprovação de ninguém.</p>
       <div class="foto-padrao">
         <img class="foto-igreja" alt="Foto padrão da igreja">
@@ -192,12 +194,12 @@ button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
   <div class="logo"><h1>Igreja <b>APP</b></h1><p>Entrar em uma igreja</p></div>
   <div class="rolagem">
     <div class="cartao">
-      <h2>🔍 Buscar pelo nome</h2>
+      <h2>Buscar pelo nome</h2>
       <input id="busca-igreja" placeholder="Nome da igreja" oninput="listarIgrejas()">
       <div id="lista-igrejas"></div>
     </div>
     <div class="cartao centro">
-      <h2>📷 Tem o QR Code?</h2>
+      <h2>Tem o QR Code?</h2>
       <p>Escaneie com a câmera e entre rapidinho na sua igreja.</p>
       <button onclick="abrirScan()" style="margin-top:10px">Escanear QR Code</button>
     </div>
@@ -227,7 +229,7 @@ button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
   <div class="logo"><h1>Igreja <b>APP</b></h1><p>Perfil da minha igreja</p></div>
   <div class="rolagem">
     <div class="cartao">
-      <h2>✏️ Editar perfil</h2>
+      <h2>Editar perfil</h2>
       <p>Só quem criou a igreja edita aqui. A foto da capa é padrão e ninguém edita.</p>
       <div id="msg-perfil"></div>
       <input id="perfil-nome" placeholder="Nome da igreja">
@@ -243,7 +245,7 @@ button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
         <option>Evangelista</option>
         <option>Missionário</option>
       </select>
-      <h2 style="margin-top:10px">🎨 Cores do tema</h2>
+      <h2 style="margin-top:10px">Cores do tema</h2>
       <p>Escolha a cor do app da sua igreja:</p>
       <div id="temas" style="display:flex;gap:10px;margin:8px 0 12px"></div>
       <button onclick="salvarPerfil()">Salvar perfil</button>
@@ -257,13 +259,13 @@ button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
   <div class="logo"><h1>Igreja <b>APP</b></h1><p>Leitura da Bíblia em 1 ano</p></div>
   <div class="rolagem">
     <div class="leitura">
-      <h2>📖 <span id="ler-titulo"></span></h2>
+      <h2><span id="ler-titulo"></span></h2>
       <p class="dia" id="ler-dia"></p>
       <p style="margin-top:8px;font-size:19px"><b id="ler-ref"></b></p>
       <p id="ler-estudo" style="margin-top:10px"></p>
     </div>
     <div class="cartao">
-      <h2>📝 Ensinamento do dia</h2>
+      <h2>Ensinamento do dia</h2>
       <p id="ler-ensinamento"></p>
     </div>
     <button onclick="mudarDia(-1)">‹ Dia anterior</button>
@@ -293,19 +295,19 @@ button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
     </div>
     <div style="height:16px"></div>
     <div class="leitura">
-      <h2>📖 Leitura de hoje</h2>
+      <h2>Leitura de hoje</h2>
       <p class="dia" id="leitura-dia">Dia 1 de 365</p>
       <p style="margin-top:6px"><b id="leitura-ref">Gênesis 1</b> — <span id="leitura-titulo">A criação</span></p>
       <p id="leitura-estudo" style="margin-top:6px"></p>
       <button class="claro" style="margin-top:10px;background:#fff;color:#0891b2" onclick="abrirLeitura(diaAtual())">Continuar leitura →</button>
-      <button class="claro" style="margin-top:10px;background:transparent;color:#fff;border:1px solid #fff" onclick="abrirDiario()">✏️ Diário</button>
+      <button class="claro" style="margin-top:10px;background:transparent;color:#fff;border:1px solid #fff" onclick="abrirDiario()">Diário</button>
     </div>
     <div class="cartao" id="cartao-culto">
-      <h2>🕊️ Próximo culto</h2>
+      <h2>Próximo culto</h2>
       <p id="proximo-culto">Nenhum culto publicado ainda.</p>
     </div>
     <div class="cartao" id="cartao-diario" style="display:none">
-      <h2>✏️ Diário — <span id="diario-dia"></span></h2>
+      <h2>Diário — <span id="diario-dia"></span></h2>
       <p>O que Deus falou com você hoje?</p>
       <textarea id="diario-texto" placeholder="Escreva aqui o que aprendeu..."></textarea>
       <button onclick="salvarDiario()">Salvar no diário</button>
@@ -477,6 +479,12 @@ window.addEventListener('popstate',function(e){
   if(id==='tela-igreja')renderIgreja();
 });
 
+/* ===== CONTA NA NUVEM (SUPABASE, IGUAL À REDE/JARVIS): O E-MAIL CONFIRMA A CONTA E TROCA A SENHA ===== */
+var sb=null;
+var senhaConfirmacao='';
+try{if(typeof supabase!=='undefined')sb=supabase.createClient('https://eamgzqrvsqnsnlmimlei.supabase.co','sb_publishable_4sA1VBSfTc6OB5O7pZvs9A_KY0vvrd9');}catch(e){}
+function usuarioLocal(email){var users=ler('igreja_users',[]);for(var i=0;i<users.length;i++){if(users[i].email===email)return users[i];}return null;}
+
 /* ===== CONTA / LOGIN ===== */
 var modoCriar=false;
 function alternarModo(){
@@ -487,61 +495,95 @@ function alternarModo(){
   msg('');
 }
 function acesso(){if(modoCriar)criarConta();else entrar();}
+var OLHO_ABERTO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+var OLHO_FECHADO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 function alternarSenha(){
   var c=$('login-senha');
   var mostrar=c.type==='password';
   c.type=mostrar?'text':'password';
-  $('btn-olho').textContent=mostrar?'🙈':'👁';
+  $('btn-olho').innerHTML=mostrar?OLHO_FECHADO:OLHO_ABERTO;
+  $('btn-olho').title=mostrar?'Esconder senha':'Mostrar senha';
 }
 function msg(t){$('msg').textContent=t||'';}
-function entrar(){
+async function entrar(){
   var email=$('login-email').value.trim().toLowerCase();
   var senha=$('login-senha').value;
-  var users=ler('igreja_users',[]);
-  var u=null; for(var i=0;i<users.length;i++){if(users[i].email===email)u=users[i];}
-  if(!u)return msg('Conta não encontrada. Toque em Criar conta.');
-  if(u.senha!==senha)return msg('Senha errada. Tente de novo.');
-  if(!u.confirmado){
-    gravar('igreja_pendente',u.email);
-    return mostrar('tela-confirmacao');
-  }
-  gravar('igreja_sessao',{nome:u.nome,email:u.email});
-  msg('');
-  irOpcoes();
+  if(!email||!senha)return msg('Digite e-mail e senha.');
+  if(!sb)return msg('Sem conexão agora.');
+  try{
+    var r=await sb.auth.signInWithPassword({email:email,password:senha});
+    if(r.error){
+      if((r.error.message||'').toLowerCase().indexOf('confirm')>=0){
+        senhaConfirmacao=senha;
+        gravar('igreja_pendente',email);
+        $('email-confirmacao').textContent=email;
+        return mostrar('tela-confirmacao');
+      }
+      return msg('E-mail ou senha não conferem.');
+    }
+    var loc=usuarioLocal(email);
+    gravar('igreja_sessao',{nome:loc?loc.nome:email.split('@')[0],email:email});
+    msg('');
+    irOpcoes();
+  }catch(e){msg('Sem conexão agora.');}
 }
-function criarConta(){
+async function criarConta(){
   var nome=$('login-nome').value.trim();
   var email=$('login-email').value.trim().toLowerCase();
   var senha=$('login-senha').value;
   if(!nome)return msg('Digite seu nome.');
   if(!email||email.indexOf('@')<0)return msg('Digite um e-mail válido.');
-  if(!senha||senha.length<4)return msg('A senha precisa de 4 caracteres ou mais.');
-  var users=ler('igreja_users',[]);
-  for(var i=0;i<users.length;i++){if(users[i].email===email)return msg('Esse e-mail já tem conta. Toque em Entrar.');}
-  users.push({nome:nome,email:email,senha:senha,confirmado:false});
-  gravar('igreja_users',users);
-  gravar('igreja_pendente',email);
-  msg('');
-  mostrar('tela-confirmacao');
+  if(!senha||senha.length<6)return msg('A senha precisa de 6 caracteres ou mais.');
+  if(!sb)return msg('Sem conexão agora.');
+  try{
+    var r=await sb.auth.signUp({email:email,password:senha,options:{emailRedirectTo:'https://odavidolliveira.github.io/Igreja-App/'}});
+    if(r.error)return msg('Não consegui criar a conta. Veja se o e-mail já tem conta.');
+    var users=ler('igreja_users',[]);
+    var ja=false; for(var i=0;i<users.length;i++){if(users[i].email===email)ja=true;}
+    if(!ja){users.push({nome:nome,email:email});gravar('igreja_users',users);}
+    senhaConfirmacao=senha;
+    gravar('igreja_pendente',email);
+    $('email-confirmacao').textContent=email;
+    $('msg-confirmacao').textContent='';
+    msg('');
+    mostrar('tela-confirmacao');
+  }catch(e){msg('Sem conexão agora.');}
 }
-function confirmarEmail(){
+async function confirmarEmail(){
   var email=ler('igreja_pendente','');
-  var users=ler('igreja_users',[]);
-  var u=null; for(var i=0;i<users.length;i++){if(users[i].email===email){users[i].confirmado=true;u=users[i];}}
-  if(!u)return mostrar('tela-login');
-  gravar('igreja_users',users);
-  localStorage.removeItem('igreja_pendente');
-  gravar('igreja_sessao',{nome:u.nome,email:u.email});
-  irOpcoes();
+  if(!sb||!email)return mostrar('tela-login');
+  try{
+    var sess=await sb.auth.getSession();
+    if(sess.data&&sess.data.session){
+      var u=sess.data.session.user;
+      var loc=usuarioLocal(u.email);
+      gravar('igreja_sessao',{nome:loc?loc.nome:u.email.split('@')[0],email:u.email});
+      localStorage.removeItem('igreja_pendente');
+      return irOpcoes();
+    }
+    if(!senhaConfirmacao){$('msg-confirmacao').textContent='Volte ao login e entre com e-mail e senha.';return;}
+    var r=await sb.auth.signInWithPassword({email:email,password:senhaConfirmacao});
+    if(r.error){$('msg-confirmacao').textContent='Ainda não confirmou. Abra o e-mail e toque no link.';return;}
+    var loc2=usuarioLocal(r.data.user.email);
+    gravar('igreja_sessao',{nome:loc2?loc2.nome:r.data.user.email.split('@')[0],email:r.data.user.email});
+    localStorage.removeItem('igreja_pendente');
+    irOpcoes();
+  }catch(e){$('msg-confirmacao').textContent='Sem conexão agora.';}
 }
-function irOpcoes(){
-  var s=sessao();
-  $('ola').textContent=s?('Olá, '+s.nome.split(' ')[0]+'. O que você quer fazer?'):'O que você quer fazer?';
-  mostrar('tela-opcoes');
+async function reenviarEmail(){
+  var email=ler('igreja_pendente','');
+  if(!sb||!email)return;
+  try{await sb.auth.resend({type:'signup',email:email});$('msg-confirmacao').textContent='E-mail reenviado. Confira a caixa de entrada.';}catch(e){$('msg-confirmacao').textContent='Sem conexão agora.';}
 }
-function sair(){
-  localStorage.removeItem('igreja_sessao');
-  mostrar('tela-login');
+async function esqueciSenha(){
+  var email=$('login-email').value.trim().toLowerCase();
+  if(!email||email.indexOf('@')<0)return msg('Digite seu e-mail primeiro.');
+  if(!sb)return msg('Sem conexão agora.');
+  try{
+    var r=await sb.auth.resetPasswordForEmail(email,{redirectTo:'https://odavidolliveira.github.io/Igreja-App/'});
+    if(r.error)return msg('Não consegui enviar. Confira o e-mail.');
+    msg('Enviamos um link no seu e-mail para trocar a senha.');
+  }catch(e){msg('Sem conexão agora.');}
 }
 
 /* ===== CRIAR A IGREJA (ABA DE PERFIL) ===== */
@@ -783,7 +825,7 @@ function renderMembros(){
       if(m.status==='pendente')botoes+='<button class="pequeno verde" onclick="aprovarMembro('+idx+')">Aprovar</button>';
       botoes+='<button class="pequeno vermelho" onclick="excluirMembro('+idx+')">Excluir</button>';
     }
-    h+='<div class="papel"><span>'+(m.papel==='Pastor'?'👑 ':m.papel==='Obreiro'?'🛠 ':m.papel==='Discípulo'?'📖 ':'🐑 ')+'<b>'+esc(m.nome)+'</b> · '+esc(m.papel)+'</span><span class="botoes-membro">'+etiq+' '+botoes+'</span></div>';
+    h+='<div class="papel"><span><b>'+esc(m.nome)+'</b> · '+esc(m.papel)+'</span><span class="botoes-membro">'+etiq+' '+botoes+'</span></div>';
   });
   $('lista-membros').innerHTML=h;
   $('aviso-membros').textContent=souDono?'Você é o dono desta igreja: só você aprova e exclui membros.':'Só o pastor dono aprova novos membros e exclui quem fizer besteira.';
@@ -808,6 +850,7 @@ function excluirMembro(idx){
 seed();
 document.querySelectorAll('.foto-igreja').forEach(function(i){i.src=FOTO_PADRAO;});
 try{history.replaceState({tela:'tela-login'},'');}catch(e){}
+if(sb){sb.auth.getSession().then(function(x){if(x.data&&x.data.session){var u=x.data.session.user;var loc=usuarioLocal(u.email);gravar('igreja_sessao',{nome:loc?loc.nome:u.email.split('@')[0],email:u.email});irOpcoes();}});sb.auth.onAuthStateChange(function(ev,sess){if(sess&&sess.user){var u=sess.user;var loc=usuarioLocal(u.email);gravar('igreja_sessao',{nome:loc?loc.nome:u.email.split('@')[0],email:u.email});irOpcoes();}});}
 if(sessao()){irOpcoes();}else{mostrar('tela-login',false);}
 listarIgrejas();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
