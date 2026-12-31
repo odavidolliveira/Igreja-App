@@ -124,7 +124,6 @@ button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
       </div>
       <button class="gradiente" id="btn-acesso" onclick="acesso()">Entrar →</button>
       <p class="link" id="link-modo" onclick="alternarModo()">Ainda não tem uma conta? <b>Criar conta</b></p>
-      <p class="link" onclick="esqueciSenha()">Esqueci a senha</p>
     </div>
     <p class="pequeno">Versão 1.0.0</p>
   </div>
@@ -523,6 +522,11 @@ function alternarSenha(){
   $('btn-olho').innerHTML=mostrar?OLHO_FECHADO:OLHO_ABERTO;
   $('btn-olho').title=mostrar?'Esconder senha':'Mostrar senha';
 }
+function esconderSenha(){
+  var c=$('login-senha'); if(!c)return;
+  c.type='password';
+  var b=$('btn-olho'); if(b){b.innerHTML=OLHO_ABERTO;b.title='Mostrar senha';}
+}
 function msg(t){$('msg').textContent=t||'';}
 async function entrar(){
   var email=$('login-email').value.trim().toLowerCase();
@@ -532,6 +536,7 @@ async function entrar(){
   try{
     var r=await sb.auth.signInWithPassword({email:email,password:senha});
     if(r.error){
+      esconderSenha();
       if((r.error.message||'').toLowerCase().indexOf('confirm')>=0){
         senhaConfirmacao=senha;
         gravar('igreja_pendente',email);
@@ -556,7 +561,7 @@ async function criarConta(){
   if(!sb)return msg('Sem conexão agora.');
   try{
     var r=await sb.auth.signUp({email:email,password:senha,options:{emailRedirectTo:'https://odavidolliveira.github.io/Igreja-App/'}});
-    if(r.error)return msg('Não consegui criar a conta. Veja se o e-mail já tem conta.');
+    if(r.error){esconderSenha();return msg('Não consegui criar a conta. Veja se o e-mail já tem conta.');}
     var users=ler('igreja_users',[]);
     var ja=false; for(var i=0;i<users.length;i++){if(users[i].email===email)ja=true;}
     if(!ja){users.push({nome:nome,email:email});gravar('igreja_users',users);}
@@ -593,16 +598,6 @@ async function reenviarEmail(){
   var email=ler('igreja_pendente','');
   if(!sb||!email)return;
   try{await sb.auth.resend({type:'signup',email:email});$('msg-confirmacao').textContent='E-mail reenviado. Confira a caixa de entrada.';}catch(e){$('msg-confirmacao').textContent='Sem conexão agora.';}
-}
-async function esqueciSenha(){
-  var email=$('login-email').value.trim().toLowerCase();
-  if(!email||email.indexOf('@')<0)return msg('Digite seu e-mail primeiro.');
-  if(!sb)return msg('Sem conexão agora.');
-  try{
-    var r=await sb.auth.resetPasswordForEmail(email,{redirectTo:'https://odavidolliveira.github.io/Igreja-App/'});
-    if(r.error)return msg('Não consegui enviar. Confira o e-mail.');
-    msg('Enviamos um link no seu e-mail para trocar a senha.');
-  }catch(e){msg('Sem conexão agora.');}
 }
 
 /* ===== FOTO DA GALERIA ===== */
