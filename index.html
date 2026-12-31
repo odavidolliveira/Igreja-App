@@ -30,6 +30,16 @@ body{font-family:system-ui,Arial,sans-serif;background:#ecfeff;color:#062a33;max
 .divisor{width:48px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--c2),var(--c3));margin:10px auto 0}
 label{display:block;font-size:14px;font-weight:600;color:#0c2d4d;margin:10px 0 4px}
 button.gradiente{background:linear-gradient(90deg,var(--c2),var(--c1));font-weight:700;font-size:18px}
+button:disabled{opacity:.5}
+.modal{display:none;position:fixed;inset:0;background:rgba(4,42,51,.6);z-index:50;align-items:flex-end;justify-content:center}
+.modal.aberto{display:flex}
+.modal-caixa{background:#fff;width:100%;max-width:480px;max-height:85vh;max-height:85dvh;border-radius:20px 20px 0 0;padding:16px;display:flex;flex-direction:column}
+.modal-topo{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.modal-topo b{font-size:18px;color:var(--c1)}
+.modal-topo span{font-size:24px;cursor:pointer;color:#64748b;line-height:1}
+.modal-texto{flex:1;overflow-y:auto;font-size:14px;line-height:1.6;color:#334155;padding:4px 2px}
+.modal-texto h3{font-size:15px;color:#0c2d4d;margin:12px 0 4px}
+.modal-texto h3:first-child{margin-top:0}
 .campo-senha{position:relative}
 .campo-senha input{padding-right:84px}
 .campo-senha button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:auto;padding:6px 10px;margin:0;background:none;color:#64748b}
@@ -158,13 +168,16 @@ button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
   <div class="rolagem">
     <div class="cartao">
       <h2>Criar a igreja</h2>
-      <p>Quem cria a igreja vira o dono dela, o pastor titular: só ele edita, aprova e exclui, sem aprovação de ninguém.</p>
+      <p>Criar uma igreja é um compromisso sério diante de Deus e da congregação: você será o responsável por ela, por seus membros e por tudo o que for publicado em nome dela.</p>
       <div class="foto-padrao">
-        <img class="foto-igreja" alt="Foto padrão da igreja">
-        <p><b>Foto padrão da igreja.</b><br>A foto da capa é a mesma para todas as igrejas e ninguém edita.</p>
+        <img id="mini-foto" class="foto-igreja" alt="Foto da igreja">
+        <p><b>Foto da igreja.</b><br>Escolha uma foto da galeria para a capa da sua igreja.</p>
       </div>
+      <button type="button" class="claro" onclick="$('nova-foto').click()">Escolher foto da galeria</button>
+      <input type="file" id="nova-foto" accept="image/*" style="display:none" onchange="escolherFoto(this,'mini-foto')">
       <div id="msg-criar"></div>
       <input id="nova-nome" placeholder="Nome da igreja">
+      <input id="nova-ministerio" placeholder="Ministério">
       <input id="nova-cidade" placeholder="Cidade">
       <input id="nova-endereco" placeholder="Endereço">
       <input id="nova-pastor" placeholder="Nome do pastor">
@@ -177,7 +190,7 @@ button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
         <option>Evangelista</option>
         <option>Missionário</option>
       </select>
-      <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#334155;margin:6px 0 10px"><input type="checkbox" id="nova-termos" style="width:auto;margin:2px 0 0"> Li e aceito os termos de uso</label>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#334155;margin:6px 0 10px"><input type="checkbox" id="nova-termos" style="width:auto;margin:2px 0 0"> <span>Li e aceito os <span class="link" style="display:inline" onclick="event.preventDefault();event.stopPropagation();abrirTermos()">termos de uso</span></span></label>
       <button onclick="criarIgreja()">Salvar e criar minha igreja</button>
       <div id="area-qr" style="display:none">
         <p class="centro">Sua igreja ganhou link e QR Code:</p>
@@ -230,7 +243,13 @@ button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
   <div class="rolagem">
     <div class="cartao">
       <h2>Editar perfil</h2>
-      <p>Só quem criou a igreja edita aqui. A foto da capa é padrão e ninguém edita.</p>
+      <p>Só quem criou a igreja edita aqui.</p>
+      <div class="foto-padrao">
+        <img id="perfil-foto" class="foto-igreja" alt="Foto da igreja">
+        <p><b>Foto da igreja.</b><br>Escolha uma foto da galeria para a capa.</p>
+      </div>
+      <button type="button" class="claro" onclick="$('perfil-foto-arquivo').click()">Escolher foto da galeria</button>
+      <input type="file" id="perfil-foto-arquivo" accept="image/*" style="display:none" onchange="escolherFoto(this,'perfil-foto')">
       <div id="msg-perfil"></div>
       <input id="perfil-nome" placeholder="Nome da igreja">
       <input id="perfil-cidade" placeholder="Cidade">
@@ -285,7 +304,7 @@ button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
   </div>
   <div class="rolagem">
     <div class="capa" style="height:200px">
-      <img class="foto-igreja" alt="Foto da igreja">
+      <img id="igreja-foto" class="foto-igreja" alt="Foto da igreja">
       <div class="nome">
         <h1 id="igreja-nome"></h1>
         <p id="igreja-pastor"></p>
@@ -586,11 +605,48 @@ async function esqueciSenha(){
   }catch(e){msg('Sem conexão agora.');}
 }
 
+/* ===== FOTO DA GALERIA ===== */
+var fotoEscolhida='';
+function escolherFoto(input,imgId){
+  var f=input.files&&input.files[0];
+  if(!f)return;
+  var leitor=new FileReader();
+  leitor.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var max=900, w=img.width, h=img.height;
+      if(w>max){h=Math.round(h*max/w);w=max;}
+      var cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      fotoEscolhida=cv.toDataURL('image/jpeg',0.75);
+      $(imgId).src=fotoEscolhida;
+    };
+    img.src=leitor.result;
+  };
+  leitor.readAsDataURL(f);
+}
+
+/* ===== TERMOS DE USO ===== */
+function abrirTermos(){
+  $('modal-termos').classList.add('aberto');
+  $('btn-aceitar-termos').disabled=true;
+  $('texto-termos').scrollTop=0;
+}
+function rolouTermos(){
+  var t=$('texto-termos');
+  if(t.scrollTop+t.clientHeight>=t.scrollHeight-10)$('btn-aceitar-termos').disabled=false;
+}
+function fecharTermos(aceitar){
+  $('modal-termos').classList.remove('aberto');
+  if(aceitar)$('nova-termos').checked=true;
+}
+
 /* ===== CRIAR A IGREJA (ABA DE PERFIL) ===== */
 function criarIgreja(){
   var nome=$('nova-nome').value.trim();
   var cidade=$('nova-cidade').value.trim();
   var endereco=$('nova-endereco').value.trim();
+  var ministerio=$('nova-ministerio').value.trim();
   var pastor=$('nova-pastor').value.trim()||(sessao()?sessao().nome:'');
   var cargo=$('nova-cargo').value;
   var m=$('msg-criar');
@@ -599,12 +655,13 @@ function criarIgreja(){
   var id=slugify(nome);
   if(igrejaPorId(id)){m.textContent='Já existe uma igreja com esse nome. Mude o nome.';m.style.color='#b91c1c';return;}
   var s=sessao();
-  var ig={id:id,nome:nome,cidade:cidade,endereco:endereco,pastor:pastor,cargo:cargo,donoEmail:s?s.email:'',foto:FOTO_PADRAO,link:'igreja.app/'+id,criadoEm:Date.now()};
+  var ig={id:id,nome:nome,ministerio:ministerio,cidade:cidade,endereco:endereco,pastor:pastor,cargo:cargo,donoEmail:s?s.email:'',foto:fotoEscolhida||FOTO_PADRAO,link:'igreja.app/'+id,criadoEm:Date.now()};
   var l=igrejas(); l.push(ig); gravar('igreja_igrejas',l);
   gravar('igreja_membros_'+id,[{nome:pastor,papel:'Pastor',status:'aprovado',email:s?s.email:''}]);
   gravar('igreja_posts_'+id,[{cat:'Avisos',texto:'Bem-vindos à '+nome+'! Esta é a nossa primeira publicação no mural.',quem:pastor,quando:'Hoje'}]);
   gravar('igreja_atual',id);
-  m.textContent=''; 
+  m.textContent='';
+  fotoEscolhida='';
   $('link-igreja').textContent=ig.link;
   $('img-qr').src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent('https://'+ig.link);
   $('area-qr').style.display='';
@@ -681,6 +738,7 @@ function abrirPerfil(){
   var g=igrejaPorId(igrejaAtual()); if(!g)return;
   var s=sessao(); if(!s||s.email!==g.donoEmail)return;
   $('perfil-nome').value=g.nome; $('perfil-cidade').value=g.cidade; $('perfil-endereco').value=g.endereco;
+  $('perfil-foto').src=g.foto||FOTO_PADRAO; fotoEscolhida=g.foto||'';
   $('perfil-pastor').value=g.pastor||''; $('perfil-cargo').value=g.cargo||'Pastor';
   aplicarTema(g.tema||'Ciano');
   mostrar('tela-perfil');
@@ -690,7 +748,7 @@ function salvarPerfil(){
   var s=sessao(); if(!s||s.email!==g.donoEmail)return;
   var nome=$('perfil-nome').value.trim(), cidade=$('perfil-cidade').value.trim(), endereco=$('perfil-endereco').value.trim(), pastor=$('perfil-pastor').value.trim();
   if(!nome||!cidade||!endereco||!pastor){$('msg-perfil').textContent='Preencha todos os campos.';return;}
-  g.nome=nome; g.cidade=cidade; g.endereco=endereco; g.pastor=pastor; g.cargo=$('perfil-cargo').value; g.tema=temaAtual;
+  g.nome=nome; g.cidade=cidade; g.endereco=endereco; g.pastor=pastor; g.cargo=$('perfil-cargo').value; g.tema=temaAtual; if(fotoEscolhida)g.foto=fotoEscolhida;
   var l=igrejas(); for(var i=0;i<l.length;i++){if(l[i].id===g.id)l[i]=g;}
   gravar('igreja_igrejas',l);
   renderIgreja(); mostrar('tela-igreja');
@@ -752,7 +810,8 @@ function renderIgreja(){
   aplicarTema(g.tema||'Ciano');
   $('btn-perfil').style.display=(s&&s.email===g.donoEmail)?'':'none';
   $('igreja-nome').textContent=g.nome;
-  $('igreja-pastor').textContent=(g.cargo||'Pastor')+' '+g.pastor;
+  $('igreja-foto').src=g.foto||FOTO_PADRAO;
+  $('igreja-pastor').textContent=(g.cargo||'Pastor')+' '+g.pastor+(g.ministerio?' · '+g.ministerio:'');
   $('igreja-cidade').textContent=g.cidade;
   $('igreja-endereco').textContent=g.endereco;
   $('igreja-link').textContent=g.link;
@@ -855,5 +914,30 @@ if(sessao()){irOpcoes();}else{mostrar('tela-login',false);}
 listarIgrejas();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 </script>
+<!-- MODAL: TERMOS DE USO -->
+<div class="modal" id="modal-termos">
+  <div class="modal-caixa">
+    <div class="modal-topo"><b>Termos de uso</b><span onclick="fecharTermos(false)">✕</span></div>
+    <div class="modal-texto" id="texto-termos" onscroll="rolouTermos()">
+      <h3>1. O que é o Igreja APP</h3>
+      <p>O Igreja APP é o aplicativo da sua igreja: mural, Bíblia com leitura em 1 ano e diário. Um só aplicativo serve muitas igrejas, cada uma com seu nome, sua foto e seus membros.</p>
+      <h3>2. Conta</h3>
+      <p>Para usar o aplicativo você cria uma conta com e-mail e senha. A conta só entra depois de confirmada pelo link enviado no seu e-mail. É pelo e-mail que você troca a senha depois. Guarde sua senha e não passe para ninguém.</p>
+      <h3>3. Criar uma igreja</h3>
+      <p>Quem cria a igreja se torna o responsável por ela diante de Deus e da congregação: só ele edita o perfil, aprova membros e exclui quem fizer besteira. A foto da capa é escolhida da galeria por quem cria a igreja.</p>
+      <h3>4. Membros</h3>
+      <p>Quem entra numa igreja vira membro pendente até o pastor aprovar. O pastor escolhe o papel de cada um: obreiro, discípulo ou ovelha. Só o pastor aprova e exclui membros.</p>
+      <h3>5. Mural</h3>
+      <p>O mural é da igreja, para avisos, cultos, eventos e pedidos de oração. Não publique ofensas, mentiras ou conteúdo contra a fé cristã. O pastor pode apagar qualquer publicação.</p>
+      <h3>6. Leitura da Bíblia e diário</h3>
+      <p>A leitura segue a ordem cronológica da história, em 365 dias, com estudo todo dia. O diário é pessoal: só você vê o que escreve nele.</p>
+      <h3>7. Dados e privacidade</h3>
+      <p>Seus dados ficam no seu aparelho e na sua conta. Ninguém vê seus dados, e nada é vendido. A igreja que você cria é pública dentro do aplicativo para quem buscar pelo nome ou pelo QR Code.</p>
+      <h3>8. Mudanças</h3>
+      <p>Estes termos podem mudar quando o aplicativo ganhar funções novas. Se mudar, você vê a nova versão ao abrir o aplicativo.</p>
+    </div>
+    <button id="btn-aceitar-termos" class="gradiente" disabled onclick="fecharTermos(true)">Li e aceito os termos</button>
+  </div>
+</div>
 </body>
 </html>
