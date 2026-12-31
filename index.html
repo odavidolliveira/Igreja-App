@@ -641,20 +641,15 @@ function lerLembrar(){
 function esquecerLogin(){
   try{localStorage.removeItem('igreja_lembrar');}catch(e){}
 }
-function limparTokenSalvo(){
-  try{
-    var apagar=[];
-    for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('sb-')===0&&k.indexOf('-auth-token')>0)apagar.push(k);}
-    apagar.forEach(function(k){localStorage.removeItem(k);});
-  }catch(e){}
-}
 function guardarLogin(){
   var s=sessao(); if(!s)return;
   if($('salvar-login').checked){
     try{localStorage.setItem('igreja_lembrar',JSON.stringify({email:s.email,nome:s.nome}));}catch(e){}
   }else{
     esquecerLogin();
-    limparTokenSalvo();
+    /* Nunca apagar o token da sessão aqui: sem ele o app perde o login
+       e a Supabase barra tudo (criar igreja e perfil). Quem apaga o
+       token de verdade é o Sair, com signOut. */
   }
 }
 
@@ -799,7 +794,11 @@ async function enviarReset(){
   if(!sb){$('msg-reset').textContent='Sem conexão agora.';return;}
   try{
     var r=await sb.auth.resetPasswordForEmail(email,{redirectTo:'https://odavidolliveira.github.io/Igreja-App/'});
-    if(r.error){$('msg-reset').textContent='Não consegui enviar. Confira o e-mail.';return;}
+    if(r.error){
+      var m=(r.error.message||'').toLowerCase();
+      if(m.indexOf('rate limit')>=0||m.indexOf('too many')>=0){$('msg-reset').textContent='Muitos e-mails enviados agora. Espere um pouco e tente de novo.';return;}
+      $('msg-reset').textContent='Não consegui enviar. Confira o e-mail.';return;
+    }
     $('msg-reset').textContent='Enviamos um link para o seu e-mail. Abra o e-mail e toque no link.';
   }catch(e){$('msg-reset').textContent='Sem conexão agora.';}
 }
@@ -1185,9 +1184,20 @@ async function iniciar(){
       $('salvar-login').checked=true;
     }
   }
+  /* Link de troca de senha: a sessão chega depois do carregamento.
+     Esperar ela em vez de mostrar o login por cima da tela nova-senha. */
+  if(hash.indexOf('type=recovery')>=0){
+    var tent=0;
+    var iv=setInterval(async function(){
+      tent++;
+      try{var y=await sb.auth.getSession();if(y.data&&y.data.session){clearInterval(iv);await carregarSessao(y.data.session.user);try{history.replaceState(null,'',location.pathname);}catch(e){}mostrar('tela-nova-senha',false);return;}}catch(e){}
+      if(tent>=10){clearInterval(iv);mostrar('tela-login',false);}
+    },500);
+    return;
+  }
   mostrar('tela-login',false);
 }
-if(sb){sb.auth.onAuthStateChange(function(ev,sess){if(ev==='PASSWORD_RECOVERY'&&sess){carregarSessao(sess.user);mostrar('tela-nova-senha',false);}});}
+if(sb){sb.auth.onAuthStateChange(function(ev,sess){if(sess&&(ev==='PASSWORD_RECOVERY'||(ev==='SIGNED_IN'&&(window.location.hash||'').indexOf('type=recovery')>=0))){carregarSessao(sess.user);mostrar('tela-nova-senha',false);}});}
 iniciar();
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 </script>
