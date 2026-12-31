@@ -77,23 +77,30 @@ button:disabled{opacity:.5}
 #msg{color:#b91c1c;font-size:14px;text-align:center;min-height:18px;margin-bottom:6px}
 .topo-igreja{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px 0}
 .topo-igreja .sair{width:auto;padding:8px 16px;font-size:13px;margin:0;background:#cffafe;color:var(--c1);border:1px solid var(--c2)}
-.topo-igreja .topo-espaco{flex:1}
+.topo-nome{flex:1;text-align:center;font-weight:700;color:var(--c1);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#tela-igreja .vista{display:none}
+#tela-igreja .vista.ativa{display:block}
+.filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.filtros button{width:auto;padding:8px 14px;font-size:13px;margin:0}
+.filtros button.ativo{background:var(--c4)}
+.foto-perfil{width:96px;height:96px;object-fit:cover;border-radius:50%;border:2px solid var(--c2);display:block;margin:0 auto 10px}
 .menu-btn{width:auto;padding:9px 11px;margin:0;background:#cffafe;border:1px solid var(--c2);border-radius:12px;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center}
 .menu-btn .traco{display:block;width:20px;height:2px;background:var(--c1);border-radius:2px}
 .caixa-postar{border:1px solid #67e8f9;background:#f0fdff;border-radius:999px;padding:12px 16px;color:#64748b;font-size:15px;cursor:pointer;margin-bottom:8px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .menu-fundo{display:none;position:fixed;inset:0;background:rgba(4,42,51,.45);z-index:60}
 .menu-fundo.aberto{display:block}
-.menu-lateral{position:fixed;top:0;left:0;bottom:0;width:82%;max-width:320px;background:#fff;z-index:61;transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto;box-shadow:2px 0 16px rgba(4,42,51,.25)}
+.menu-lateral{position:fixed;top:0;left:0;bottom:0;width:82%;max-width:320px;background:linear-gradient(180deg,#ecfeff 0%,#cffafe 100%);z-index:61;transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto;box-shadow:2px 0 16px rgba(4,42,51,.25);display:flex;flex-direction:column}
 .menu-lateral.aberto{transform:translateX(0)}
-.menu-topo{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;padding:20px 16px;position:relative}
+.menu-topo{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;padding:20px 16px;position:relative;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .menu-topo b{display:block;font-size:18px}
 .menu-topo span{display:block;font-size:13px;color:#ecfeff;margin-top:2px}
 .menu-fechar{position:absolute;top:8px;right:14px;font-size:22px;cursor:pointer;color:#fff;line-height:1}
-.menu-grupo{padding:12px 12px 4px}
-.menu-titulo{font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:1px;padding:0 8px 6px}
-.menu-lateral .menu-grupo button{width:100%;text-align:left;background:none;color:#0c2d4d;font-size:15px;padding:11px 8px;margin:0;border-radius:10px}
-.menu-lateral .menu-grupo button.ativo{background:#ecfeff;color:var(--c1);font-weight:700}
-.menu-trocar{margin:12px;width:calc(100% - 24px);background:#cffafe;color:var(--c1);border:1px solid var(--c2)}
+.menu-grupo{padding:12px 12px 4px;flex:1}
+.menu-lateral .menu-grupo button{width:100%;text-align:left;background:#fff;color:#0c2d4d;font-size:18px;font-weight:600;padding:14px 14px;margin:0 0 8px;border:1px solid #a5f3fc;border-radius:12px}
+.menu-lateral .menu-grupo button.ativo{background:var(--c1);color:#fff;font-weight:700;border-color:var(--c1)}
+.menu-rodape{padding:4px 12px 16px}
+.menu-trocar{margin:0;width:100%;background:#cffafe;color:var(--c1);border:1px solid var(--c2)}
+.menu-sair{margin:8px 0 0;width:100%;background:#fff;color:#b91c1c;border:1px solid #fecaca}
 .foto-padrao{display:flex;gap:10px;align-items:center;border:1px dashed #67e8f9;border-radius:12px;padding:10px;margin-bottom:8px;background:#f0fdff}
 .foto-padrao img{width:64px;height:64px;object-fit:cover;border-radius:12px}
 .foto-padrao p{font-size:13px;color:#475569;line-height:1.4}
@@ -269,6 +276,7 @@ button:disabled{opacity:.5}
       <h2>Buscar pelo nome</h2>
       <input id="busca-igreja" placeholder="Nome da igreja" oninput="listarIgrejas()" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
       <div id="lista-igrejas"></div>
+      <div id="msg-entrar" style="color:#b91c1c;font-size:14px;text-align:center"></div>
     </div>
     <div class="cartao" id="cartao-perfil-igreja" style="display:none">
       <div style="display:flex;justify-content:space-between;align-items:center"><b>Perfil da igreja</b><span style="font-size:24px;cursor:pointer;color:#64748b;line-height:1" onclick="fecharPerfilIgreja()">✕</span></div>
@@ -366,94 +374,158 @@ button:disabled{opacity:.5}
 <div class="tela" id="tela-igreja">
   <div class="topo-igreja">
     <button class="menu-btn" onclick="abrirMenu()" aria-label="Abrir menu"><span class="traco"></span><span class="traco"></span><span class="traco"></span></button>
-    <span class="topo-espaco"></span>
+    <span class="topo-nome" id="topo-nome" onclick="mostrarVista('inicio')"></span>
     <button class="sair" id="btn-perfil" style="display:none" onclick="abrirPerfil()">Editar perfil</button>
   </div>
   <div class="rolagem">
-    <div class="capa" style="height:200px">
-      <img id="igreja-foto" class="foto-igreja" alt="Foto da igreja">
-      <div class="nome">
-        <h1 id="igreja-nome"></h1>
-        <p id="igreja-pastor"></p>
-        <p id="igreja-cidade"></p>
-        <p id="igreja-endereco"></p>
+    <!-- INÍCIO -->
+    <div class="vista ativa" id="vista-inicio">
+      <div class="capa" style="height:200px">
+        <img id="igreja-foto" class="foto-igreja" alt="Foto da igreja">
+        <div class="nome">
+          <h1 id="igreja-nome"></h1>
+          <p id="igreja-pastor"></p>
+          <p id="igreja-cidade"></p>
+          <p id="igreja-endereco"></p>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+      <div class="leitura" id="secao-leitura">
+        <h2>Leitura de hoje</h2>
+        <p class="dia" id="leitura-dia">Dia 1 de 365</p>
+        <p style="margin-top:6px"><b id="leitura-ref">Gênesis 1</b> — <span id="leitura-titulo">A criação</span></p>
+        <p id="leitura-estudo" style="margin-top:6px"></p>
+        <button class="claro" style="margin-top:10px;background:#fff;color:#0891b2" onclick="abrirLeitura(diaAtual())">Continuar leitura →</button>
+      </div>
+      <div id="slot-culto-inicio">
+        <div class="cartao" id="cartao-culto">
+          <h2>Próximo culto</h2>
+          <p id="proximo-culto">Nenhum culto publicado ainda.</p>
+        </div>
+      </div>
+      <button class="gradiente" style="margin:4px 0 10px" onclick="abrirDivulgar()">Divulgue sua igreja</button>
+      <div id="slot-mural-inicio">
+        <div class="cartao" id="secao-mural">
+          <h2>Mural</h2>
+          <div class="caixa-postar" id="caixa-postar" onclick="abrirEscrever()">
+            <span>Escreva no mural...</span>
+          </div>
+          <div id="area-escrever" style="display:none">
+            <select id="novo-post-cat" style="display:none">
+              <option>Avisos</option><option>Cultos</option><option>Eventos</option><option>Oração</option>
+            </select>
+            <textarea id="novo-post-texto" placeholder="Escreva no mural..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+            <button onclick="adicionarPost()">Publicar</button>
+            <button class="claro" onclick="fecharEscrever()">Cancelar</button>
+          </div>
+          <div id="msg-post" style="color:#b91c1c;font-size:14px;text-align:center"></div>
+          <div id="lista-posts"></div>
+        </div>
+      </div>
+      <p class="pequeno">Igreja APP</p>
+    </div>
+    <!-- CULTOS -->
+    <div class="vista" id="vista-cultos">
+      <div id="slot-culto-aba"></div>
+      <div class="cartao">
+        <h2>Posts de culto</h2>
+        <div id="lista-cultos"></div>
       </div>
     </div>
-    <div style="height:16px"></div>
-    <div class="leitura" id="secao-leitura">
-      <h2>Leitura de hoje</h2>
-      <p class="dia" id="leitura-dia">Dia 1 de 365</p>
-      <p style="margin-top:6px"><b id="leitura-ref">Gênesis 1</b> — <span id="leitura-titulo">A criação</span></p>
-      <p id="leitura-estudo" style="margin-top:6px"></p>
-      <button class="claro" style="margin-top:10px;background:#fff;color:#0891b2" onclick="abrirLeitura(diaAtual())">Continuar leitura →</button>
-    </div>
-    <div class="cartao" id="cartao-culto">
-      <h2>Próximo culto</h2>
-      <p id="proximo-culto">Nenhum culto publicado ainda.</p>
-    </div>
-    <div class="cartao" id="secao-mural">
-      <h2>Mural</h2>
-      <div class="caixa-postar" id="caixa-postar" onclick="abrirEscrever()">
-        <span>Escreva no mural...</span>
+    <!-- EVENTOS -->
+    <div class="vista" id="vista-eventos">
+      <div class="cartao">
+        <h2>Eventos</h2>
+        <div id="lista-eventos"></div>
       </div>
-      <div id="area-escrever" style="display:none">
-        <select id="novo-post-cat" style="display:none">
-          <option>Avisos</option><option>Cultos</option><option>Eventos</option><option>Oração</option>
+    </div>
+    <!-- MURAL -->
+    <div class="vista" id="vista-mural">
+      <div class="filtros" id="filtros-aba">
+        <button class="ativo" data-f="Todos" onclick="filtrarMural('Todos')">Todos</button>
+        <button data-f="Avisos" onclick="filtrarMural('Avisos')">Avisos</button>
+        <button data-f="Cultos" onclick="filtrarMural('Cultos')">Cultos</button>
+        <button data-f="Eventos" onclick="filtrarMural('Eventos')">Eventos</button>
+        <button data-f="Oração" onclick="filtrarMural('Oração')">Pedidos de oração</button>
+      </div>
+      <div id="slot-mural-aba"></div>
+    </div>
+    <!-- OVELHAS -->
+    <div class="vista" id="vista-ovelhas">
+      <div class="cartao">
+        <h2>Ovelhas</h2>
+        <div id="lista-membros"></div>
+        <p id="aviso-membros" style="margin-top:8px"></p>
+        <div id="msg-membros" style="color:#b91c1c;font-size:14px;text-align:center"></div>
+      </div>
+    </div>
+    <!-- CHAT -->
+    <div class="vista" id="vista-chat">
+      <div class="cartao">
+        <h2>Chat</h2>
+        <div id="lista-chat"></div>
+        <input id="chat-texto" placeholder="Escreva uma mensagem..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button onclick="enviarChat()">Enviar</button>
+        <div id="msg-chat" style="color:#b91c1c;font-size:14px;text-align:center"></div>
+      </div>
+    </div>
+    <!-- MEU PERFIL -->
+    <div class="vista" id="vista-perfil">
+      <div class="cartao">
+        <h2>Meu perfil</h2>
+        <img id="meu-perfil-foto" class="foto-perfil" alt="Minha foto">
+        <button type="button" class="claro" onclick="$('meu-perfil-foto-arquivo').click()">Escolher foto da galeria</button>
+        <input type="file" id="meu-perfil-foto-arquivo" accept="image/*" style="display:none" onchange="escolherFotoPessoa(this)">
+        <div id="msg-meu-perfil" style="color:#b91c1c;font-size:14px;text-align:center"></div>
+        <input id="meu-nome" placeholder="Seu nome" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <p style="font-size:14px;color:#475569">E-mail: <b id="meu-email"></b></p>
+        <label for="meu-nascimento" style="font-size:14px;color:#475569">Data de aniversário</label>
+        <input type="date" id="meu-nascimento">
+        <label for="meu-sexo" style="font-size:14px;color:#475569">Sexo</label>
+        <select id="meu-sexo">
+          <option value="">Escolher</option>
+          <option>Masculino</option>
+          <option>Feminino</option>
         </select>
-        <textarea id="novo-post-texto" placeholder="Escreva no mural..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
-        <button onclick="adicionarPost()">Publicar</button>
-        <button class="claro" onclick="fecharEscrever()">Cancelar</button>
+        <input type="password" id="meu-senha-nova" placeholder="Nova senha (deixe em branco para não mudar)" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button onclick="salvarMeuPerfil()">Salvar meu perfil</button>
       </div>
-      <div id="msg-post" style="color:#b91c1c;font-size:14px;text-align:center"></div>
-      <div id="lista-posts"></div>
     </div>
-    <div class="cartao" id="secao-chat">
-      <h2>Chat</h2>
-      <div id="lista-chat"></div>
-      <input id="chat-texto" placeholder="Escreva uma mensagem..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <button onclick="enviarChat()">Enviar</button>
-      <div id="msg-chat" style="color:#b91c1c;font-size:14px;text-align:center"></div>
-    </div>
-    <div class="cartao" id="secao-membros">
-      <h2>Quem é quem</h2>
-      <div id="lista-membros"></div>
-      <p id="aviso-membros" style="margin-top:8px"></p>
-    </div>
-    <div class="cartao centro" id="secao-divulgar">
-      <h2>Divulgue sua igreja</h2>
-      <p>Link: <b id="igreja-link"></b></p>
-      <img id="igreja-qr" class="qr" alt="QR Code da igreja">
-      <p>Mostre o QR Code para quem quiser entrar na igreja.</p>
-    </div>
-    <p class="pequeno">Igreja APP</p>
   </div>
 </div>
 
 <!-- MENU LATERAL: IGREJA -->
 <div class="menu-fundo" id="menu-fundo" onclick="fecharMenu()"></div>
 <div class="menu-lateral" id="menu-lateral">
-  <div class="menu-topo">
+  <div class="menu-topo" onclick="abrirMeuPerfil()">
     <b id="menu-nome"></b>
     <span id="menu-email"></span>
-    <span class="menu-fechar" onclick="fecharMenu()">✕</span>
+    <span style="display:block;font-size:12px;color:#cffafe;margin-top:6px">Toque para ver seu perfil</span>
+    <span class="menu-fechar" onclick="event.stopPropagation();fecharMenu()">✕</span>
   </div>
   <div class="menu-grupo">
-    <p class="menu-titulo">Igreja</p>
-    <button onclick="irCultos()">Cultos</button>
-    <button onclick="irEventos()">Eventos</button>
-    <button onclick="irMural()">Mural</button>
-    <button onclick="irChat()">Chat</button>
-    <button onclick="irOvelhas()">Ovelhas</button>
+    <button data-vista="cultos" onclick="irCultos()">Cultos</button>
+    <button data-vista="eventos" onclick="irEventos()">Eventos</button>
+    <button data-vista="mural" onclick="irMural()">Mural</button>
+    <button data-vista="ovelhas" onclick="abrirOvelhas()">Ovelhas</button>
+    <button data-vista="chat" onclick="abrirChat()">Chat</button>
   </div>
-  <div class="menu-grupo">
-    <p class="menu-titulo">Mural</p>
-    <button data-f="Todos" onclick="filtrarMenu('Todos')">Todos</button>
-    <button data-f="Avisos" onclick="filtrarMenu('Avisos')">Avisos</button>
-    <button data-f="Cultos" onclick="filtrarMenu('Cultos')">Cultos</button>
-    <button data-f="Eventos" onclick="filtrarMenu('Eventos')">Eventos</button>
-    <button data-f="Oração" onclick="filtrarMenu('Oração')">Pedidos de oração</button>
+  <div class="menu-rodape">
+    <button class="menu-trocar" onclick="fecharMenu();trocarIgreja()">Trocar de igreja</button>
+    <button class="menu-sair" onclick="fecharMenu();sair()">Sair</button>
   </div>
-  <button class="menu-trocar" onclick="fecharMenu();trocarIgreja()">Trocar de igreja</button>
+</div>
+
+<!-- MODAL: DIVULGUE SUA IGREJA -->
+<div class="modal" id="modal-divulgar" onclick="if(event.target===this)fecharDivulgar()">
+  <div class="modal-caixa">
+    <div class="modal-topo"><b>Divulgue sua igreja</b><span onclick="fecharDivulgar()">✕</span></div>
+    <div class="modal-texto centro">
+      <p>Link: <b id="igreja-link"></b></p>
+      <img id="igreja-qr" class="qr" alt="QR Code da igreja">
+      <p>Mostre o QR Code para quem quiser entrar na igreja.</p>
+    </div>
+  </div>
 </div>
 
 <!-- MODAL: TERMOS DE USO -->
@@ -674,7 +746,7 @@ async function garantirPerfil(usuario,nomeFallback){
   try{
     var r=await sb.from('igreja_perfis').select('*').eq('usuario_id',usuario.id).maybeSingle();
     if(r.data){inicioPerfil=r.data.inicio||inicioPerfil;return r.data;}
-    var nome=nomeFallback||(usuario.user_metadata&&usuario.user_metadata.nome)||usuario.email.split('@')[0];
+    var nome=nomeFallback||(usuario.user_metadata&&usuario.user_metadata.nome)||'';
     var p={usuario_id:usuario.id,nome:nome,email:usuario.email,inicio:hojeISO()};
     var ins=await sb.from('igreja_perfis').insert(p);
     if(ins.error)return p;
@@ -686,7 +758,7 @@ async function carregarSessao(usuario){
   var p=await buscarPerfilPorEmail(usuario.email);
   if(!p)p=await garantirPerfil(usuario,null);
   if(p)inicioPerfil=p.inicio||inicioPerfil;
-  sessaoAtual={id:usuario.id,nome:p?p.nome:usuario.email.split('@')[0],email:usuario.email};
+  sessaoAtual={id:usuario.id,nome:(p&&p.nome)||(usuario.user_metadata&&usuario.user_metadata.nome)||'',email:usuario.email};
   return sessaoAtual;
 }
 function sessao(){return sessaoAtual;}
@@ -742,7 +814,7 @@ function voltarLogin(){
 function acesso(){if(modoCriar)criarConta();else entrar();}
 function irOpcoes(){
   var s=sessao();
-  $('ola').textContent=s?('Olá, '+s.nome+'. O que você quer fazer?'):'O que você quer fazer?';
+  $('ola').textContent=(s&&s.nome)?('Olá, '+s.nome+'. O que você quer fazer?'):'O que você quer fazer?';
   mostrar('tela-opcoes');
 }
 async function sair(){
@@ -1011,25 +1083,28 @@ function abrirIgrejaAtual(){
 }
 
 /* ===== 14. ENTRAR EM UMA IGREJA / QR CODE ===== */
+/* A lista começa VAZIA. Só mostra resultados depois que a pessoa
+   digita: procura as igrejas cujo nome COMEÇA com o que foi digitado,
+   sem acento e sem diferenciar maiúscula de minúscula. Quem não acha
+   pela busca usa o QR Code / link lá embaixo. */
+function normBusca(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
 async function listarIgrejas(){
   var q=($('busca-igreja').value||'').trim();
-  var l=[];
-  if(sb){
-    if(!q){l=await igrejas();}
-    else{
-      var qq=q.replace(/[%_\\]/g,'');
-      var r=await sb.from('igreja_igrejas').select('id,nome,cidade,endereco').or('nome.ilike.%'+qq+'%,cidade.ilike.%'+qq+'%').order('nome');
-      l=r.data||[];
-    }
-  }
+  var qn=normBusca(q);
   var h='';
-  if(!l.length)h='<p class="centro">Nenhuma igreja encontrada com esse nome.</p>';
-  l.forEach(function(g){
-    h+='<div class="item-igreja" onclick="verPerfilIgreja(\''+g.id+'\')"><div><b>'+esc(g.nome)+'</b><br><span>'+esc(g.cidade)+' · '+esc(g.endereco)+'</span></div><span class="link">Ver perfil →</span></div>';
-  });
+  if(qn&&sb){
+    var l=(await igrejas()).filter(function(g){return normBusca(g.nome).indexOf(qn)===0;});
+    if(!l.length)h='<p class="centro">Nenhuma igreja encontrada com esse nome.</p>';
+    l.forEach(function(g){
+      h+='<div class="item-igreja"><div style="flex:1;cursor:pointer" onclick="verPerfilIgreja(\''+g.id+'\')"><b>'+esc(g.nome)+'</b><br><span>'+esc(g.cidade)+' · '+esc(g.endereco)+'</span></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none"><span class="link" onclick="verPerfilIgreja(\''+g.id+'\')">Visitar</span><button type="button" class="gradiente" style="width:auto;padding:8px 14px;font-size:13px;margin:0" onclick="event.stopPropagation();solicitarEntradaLista(\''+g.id+'\')">Solicitar entrada</button></div></div>';
+    });
+  }
   $('lista-igrejas').innerHTML=h;
 }
-/* Abre a tela de entrar: busca limpa e lista cheia desde o início. */
+function solicitarEntradaLista(id){
+  entrarIgreja(id);
+}
+/* Abre a tela de entrar: busca limpa e lista vazia no início. */
 function abrirEntrar(){
   var b=$('busca-igreja'); if(b)b.value='';
   fecharPerfilIgreja();
@@ -1121,6 +1196,7 @@ async function salvarPerfil(){
   if(r.error){$('msg-perfil').textContent='Não consegui salvar. Tente de novo.';return;}
   renderIgreja();
   mostrar('tela-igreja');
+  mostrarVista('inicio');
 }
 
 /* ===== 16. LEITURA 365 DIAS + DIÁRIO ===== */
@@ -1149,18 +1225,47 @@ async function marcarLida(){
 }
 
 /* ===== 17. TELA DA IGREJA ===== */
+/* Mostra o erro do pedido na tela de entrar, sem entrar na igreja. */
+function mostrarErroEntrar(msg){
+  var el=$('msg-entrar'); if(el)el.textContent=msg;
+  mostrar('tela-entrar');
+}
 async function entrarIgreja(id){
   var g=await igrejaPorId(id);
   if(!g)return;
-  igrejaAtualId=id;
   var s=sessao();
   if(s&&sb){
     var mem=await membrosDa(id);
     var ja=false; for(var i=0;i<mem.length;i++){if(mem[i].email===s.email)ja=true;}
-    if(!ja)await sb.from('igreja_membros').insert({igreja_id:id,usuario_id:s.id,nome:s.nome,papel:'Ovelha',status:'pendente',email:s.email});
+    if(!ja){
+      /* Pedido novo: confere a sessão antes — sem sessão o insert
+         é barrado no RLS e o pedido nunca chega ao dono. */
+      if(!await sessaoPronta()){
+        mostrarErroEntrar('Sua sessão acabou. Saia e entre de novo.');
+        return;
+      }
+      s=sessao();
+      var r=await sb.from('igreja_membros').insert({igreja_id:id,usuario_id:s.id,nome:(s.nome||'Membro'),papel:'Ovelha',status:'pendente',email:s.email});
+      if(r.error){
+        /* Pedido já existe (unique igreja+email): a pessoa já é
+           membro ou já pediu — entra normal, sem erro. */
+        var dup=r.error.code==='23505'||((r.error.message||'').toLowerCase().indexOf('duplicate')>=0);
+        if(!dup){
+          mostrarErroEntrar('Não consegui enviar o pedido. Confira a conexão e tente de novo.');
+          return;
+        }
+      }
+    }
+  }else{
+    mostrarErroEntrar('Sua sessão acabou. Saia e entre de novo.');
+    return;
   }
+  /* Só entra na igreja depois que o pedido foi salvo de verdade. */
+  igrejaAtualId=id;
+  var m=$('msg-entrar'); if(m)m.textContent='';
   renderIgreja();
   mostrar('tela-igreja');
+  mostrarVista('inicio');
 }
 function trocarIgreja(){irOpcoes();}
 async function renderIgreja(){
@@ -1173,6 +1278,7 @@ async function renderIgreja(){
   $('btn-perfil').style.display=(s&&s.id===g.dono_id)?'':'none';
   $('novo-post-cat').style.display=(s&&s.id===g.dono_id)?'':'none';
   $('igreja-nome').textContent=g.nome;
+  $('topo-nome').textContent=g.nome;
   $('igreja-foto').src=g.foto||FOTO_PADRAO;
   $('igreja-pastor').textContent=(g.cargo||'Pastor')+' '+g.pastor+(g.ministerio?' · '+g.ministerio:'');
   $('igreja-cidade').textContent=g.cidade;
@@ -1200,14 +1306,13 @@ async function renderProximoCulto(){
 }
 function filtrarMural(f){
   filtroAtual=f;
-  document.querySelectorAll('#menu-lateral button[data-f]').forEach(function(b){b.classList.toggle('ativo',b.getAttribute('data-f')===f);});
+  document.querySelectorAll('#filtros-aba button[data-f]').forEach(function(b){b.classList.toggle('ativo',b.getAttribute('data-f')===f);});
   renderMural();
 }
 function abrirMenu(){
   var s=sessao();
   $('menu-nome').textContent=s?s.nome:'';
   $('menu-email').textContent=s?s.email:'';
-  document.querySelectorAll('#menu-lateral button[data-f]').forEach(function(b){b.classList.toggle('ativo',b.getAttribute('data-f')===filtroAtual);});
   $('menu-fundo').classList.add('aberto');
   $('menu-lateral').classList.add('aberto');
 }
@@ -1215,21 +1320,114 @@ function fecharMenu(){
   $('menu-fundo').classList.remove('aberto');
   $('menu-lateral').classList.remove('aberto');
 }
-function filtrarMenu(f){
-  filtrarMural(f);
-  fecharMenu();
+/* ===== ABAS DA IGREJA: cada item do menu abre uma aba própria =====
+   A tela de início (capa, leitura, culto, mural) é a aba "inicio".
+   O cartão de culto e o cartão do mural são os mesmos em toda parte:
+   eles mudam de lugar conforme a aba (não existem duas cópias).
+   O nome da igreja no topo volta para o início. */
+var vistaAtual='inicio';
+function mostrarVista(v){
+  vistaAtual=v;
+  var culto=$('cartao-culto'), mural=$('secao-mural');
+  if(v==='cultos'){$('slot-culto-aba').appendChild(culto);renderListaPosts('lista-cultos','Cultos');}
+  else{$('slot-culto-inicio').appendChild(culto);}
+  if(v==='mural'){$('slot-mural-aba').appendChild(mural);}
+  else{$('slot-mural-inicio').appendChild(mural);}
+  if(v==='eventos')renderListaPosts('lista-eventos','Eventos');
+  document.querySelectorAll('#tela-igreja .vista').forEach(function(x){x.classList.toggle('ativa',x.id==='vista-'+v);});
+  document.querySelectorAll('#menu-lateral .menu-grupo button').forEach(function(b){b.classList.toggle('ativo',b.getAttribute('data-vista')===v);});
+  if(v==='mural'||v==='inicio')filtrarMural('Todos');
+  if(v==='ovelhas')renderMembros();
+  if(v==='chat')carregarChat();
+  window.scrollTo(0,0);
 }
-function irSecao(id){
+function irCultos(){fecharMenu();mostrarVista('cultos');}
+function irEventos(){fecharMenu();mostrarVista('eventos');}
+function irMural(){fecharMenu();mostrarVista('mural');}
+function abrirChat(){fecharMenu();mostrarVista('chat');}
+function abrirOvelhas(){fecharMenu();mostrarVista('ovelhas');}
+function abrirDivulgar(){
   fecharMenu();
-  var el=$(id);
-  if(!el)return;
-  el.scrollIntoView({behavior:'smooth',block:'start'});
+  $('modal-divulgar').classList.add('aberto');
 }
-function irCultos(){filtrarMural('Cultos');irSecao('cartao-culto');}
-function irEventos(){filtrarMural('Eventos');irSecao('secao-mural');}
-function irMural(){filtrarMural('Todos');irSecao('secao-mural');}
-function irChat(){irSecao('secao-chat');}
-function irOvelhas(){irSecao('secao-membros');}
+function fecharDivulgar(){
+  $('modal-divulgar').classList.remove('aberto');
+}
+/* ===== MEU PERFIL (A PESSOA, NÃO A IGREJA) =====
+   Abre tocando no nome e e-mail no topo do menu. Nome, foto,
+   aniversário e sexo ficam na tabela igreja_perfis; a senha muda no
+   Supabase Auth. O e-mail só aparece para ver, não edita. Não é o
+   "Editar perfil" do dono, que é o perfil da igreja e não muda. */
+var fotoPessoa='';
+function abrirMeuPerfil(){
+  fecharMenu();
+  var s=sessao(); if(!s)return;
+  $('meu-nome').value=s.nome||'';
+  $('meu-email').textContent=s.email||'';
+  $('meu-senha-nova').value='';
+  $('msg-meu-perfil').textContent='';
+  fotoPessoa='';
+  $('meu-perfil-foto').src=FOTO_PADRAO;
+  $('meu-nascimento').value='';
+  $('meu-sexo').value='';
+  if(sb){
+    sb.from('igreja_perfis').select('*').eq('usuario_id',s.id).maybeSingle().then(function(r){
+      if(r.data){
+        if(r.data.nome)$('meu-nome').value=r.data.nome;
+        if(r.data.foto){fotoPessoa=r.data.foto;$('meu-perfil-foto').src=r.data.foto;}
+        if(r.data.nascimento)$('meu-nascimento').value=r.data.nascimento;
+        if(r.data.sexo)$('meu-sexo').value=r.data.sexo;
+      }
+    });
+  }
+  mostrarVista('perfil');
+}
+function escolherFotoPessoa(input){
+  var f=input.files&&input.files[0];
+  if(!f)return;
+  var leitor=new FileReader();
+  leitor.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var max=400, w=img.width, h=img.height;
+      if(w>max){h=Math.round(h*max/w);w=max;}
+      var cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      fotoPessoa=cv.toDataURL('image/jpeg',0.75);
+      $('meu-perfil-foto').src=fotoPessoa;
+    };
+    img.src=leitor.result;
+  };
+  leitor.readAsDataURL(f);
+}
+async function salvarMeuPerfil(){
+  var s=sessao(); if(!s)return;
+  var nome=$('meu-nome').value.trim();
+  if(!nome){$('msg-meu-perfil').textContent='Escreva seu nome.';return;}
+  if(!await sessaoPronta()){$('msg-meu-perfil').textContent='Sua sessão acabou. Saia e entre de novo.';return;}
+  var senha=$('meu-senha-nova').value;
+  if(senha&&senha.length<6){$('msg-meu-perfil').textContent='A senha nova precisa de 6 letras ou mais.';return;}
+  var dados={usuario_id:s.id,email:s.email,nome:nome,foto:fotoPessoa||'',nascimento:$('meu-nascimento').value||null,sexo:$('meu-sexo').value||''};
+  var r=await sb.from('igreja_perfis').upsert(dados,{onConflict:'usuario_id'});
+  var aviso='';
+  if(r.error){
+    /* As colunas novas (foto, aniversário, sexo) só existem depois
+       de rodar o SQL novo. Sem elas, salva só o nome. */
+    var r2=await sb.from('igreja_perfis').upsert({usuario_id:s.id,email:s.email,nome:nome},{onConflict:'usuario_id'});
+    if(r2.error){$('msg-meu-perfil').textContent='Não consegui salvar. Tente de novo.';return;}
+    aviso=' Nome salvo. Foto, aniversário e sexo precisam do SQL novo para salvar.';
+  }
+  if(senha){
+    var ru=await sb.auth.updateUser({password:senha});
+    if(ru.error){$('msg-meu-perfil').textContent='Perfil salvo, mas a senha não mudou. Tente de novo.';return;}
+  }
+  sessaoAtual.nome=nome;
+  $('menu-nome').textContent=nome;
+  var lem=lerLembrar();
+  if(lem){try{localStorage.setItem('igreja_lembrar',JSON.stringify({email:lem.email,nome:nome}));}catch(e){}}
+  $('msg-meu-perfil').textContent='Perfil salvo.'+aviso;
+  $('meu-senha-nova').value='';
+}
 function abrirEscrever(){
   $('caixa-postar').style.display='none';
   $('area-escrever').style.display='';
@@ -1240,41 +1438,71 @@ function fecharEscrever(){
   $('caixa-postar').style.display='';
 }
 var postsVisiveis={};
-async function renderMural(){
-  var g=await igrejaPorId(igrejaAtualId);
-  if(!g)return;
-  var s=sessao();
-  var souDono=s&&s.id===g.dono_id;
-  var posts=(await postsDa(g.id)).filter(function(p){return filtroAtual==='Todos'||p.cat===filtroAtual;});
+async function amensDos(posts){
   var amens=[];
   if(sb&&posts.length){
     var ids=posts.map(function(p){return p.id;});
     var ra=await sb.from('igreja_amens').select('post_id,usuario_id').in('post_id',ids);
     if(ra.data)amens=ra.data;
   }
-  postsVisiveis={};
-  var h='';
-  if(!posts.length)h='<p class="centro">Nada por aqui ainda.</p>';
-  posts.forEach(function(p){
-    postsVisiveis[p.id]={texto:p.texto,quem:p.quem};
-    var nAmem=0, meuAmem=false;
-    amens.forEach(function(a){if(a.post_id===p.id){nAmem++;if(s&&a.usuario_id===s.id)meuAmem=true;}});
-    var lixeira=souDono?'<button type="button" class="lixeira" onclick="apagarPost(\''+p.id+'\')" aria-label="Apagar publicação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>':'';
-    h+='<div class="post"><b>'+esc(p.cat)+'</b><p>'+esc(p.texto)+'</p><div class="quem">'+esc(p.quem)+' · '+esc(p.quando)+'</div>'
-      +'<div class="acoes-post">'
-      +'<button type="button" class="'+(meuAmem?'ativo':'')+'" onclick="alternarAmem(\''+p.id+'\')">Amém · '+nAmem+'</button>'
-      +'<button type="button" onclick="alternarComentarios(\''+p.id+'\')">Comentar</button>'
-      +'<button type="button" onclick="compartilharPost(\''+p.id+'\')">Compartilhar</button>'
-      +lixeira
-      +'</div>'
-      +'<div class="comentarios" id="comentarios-'+p.id+'" style="display:none">'
+  return amens;
+}
+/* Um post do mural. Com comentários só no Mural: nas abas Cultos e
+   Eventos o post aparece sem a área de comentários (ela vive no
+   Mural, para não duplicar os campos na tela). */
+function htmlPost(p,amens,s,souDono,comComentarios){
+  postsVisiveis[p.id]={texto:p.texto,quem:p.quem};
+  var nAmem=0, meuAmem=false;
+  amens.forEach(function(a){if(a.post_id===p.id){nAmem++;if(s&&a.usuario_id===s.id)meuAmem=true;}});
+  var lixeira=souDono?'<button type="button" class="lixeira" onclick="apagarPost(\''+p.id+'\')" aria-label="Apagar publicação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>':'';
+  var h='<div class="post"><b>'+esc(p.cat)+'</b><p>'+esc(p.texto)+'</p><div class="quem">'+esc(p.quem)+' · '+esc(p.quando)+'</div>'
+    +'<div class="acoes-post">'
+    +'<button type="button" class="'+(meuAmem?'ativo':'')+'" onclick="alternarAmem(\''+p.id+'\')">Amém · '+nAmem+'</button>';
+  if(comComentarios)h+='<button type="button" onclick="alternarComentarios(\''+p.id+'\')">Comentar</button>';
+  h+='<button type="button" onclick="compartilharPost(\''+p.id+'\')">Compartilhar</button>'
+    +lixeira
+    +'</div>';
+  if(comComentarios){
+    h+='<div class="comentarios" id="comentarios-'+p.id+'" style="display:none">'
       +'<div id="lista-comentarios-'+p.id+'"></div>'
       +'<input id="comentario-texto-'+p.id+'" placeholder="Escreva um comentário..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">'
       +'<button type="button" onclick="enviarComentario(\''+p.id+'\')">Enviar</button>'
-      +'</div></div>';
-  });
+      +'</div>';
+  }
+  return h+'</div>';
+}
+async function renderMural(){
+  var g=await igrejaPorId(igrejaAtualId);
+  if(!g)return;
+  var s=sessao();
+  var souDono=s&&s.id===g.dono_id;
+  var posts=(await postsDa(g.id)).filter(function(p){return filtroAtual==='Todos'||p.cat===filtroAtual;});
+  var amens=await amensDos(posts);
+  postsVisiveis={};
+  var h='';
+  if(!posts.length)h='<p class="centro">Nada por aqui ainda.</p>';
+  posts.forEach(function(p){h+=htmlPost(p,amens,s,souDono,true);});
   $('lista-posts').innerHTML=h;
   renderProximoCulto();
+}
+/* Lista de posts de uma categoria só (abas Cultos e Eventos). */
+async function renderListaPosts(listaId,cat){
+  var g=await igrejaPorId(igrejaAtualId);
+  if(!g)return;
+  var s=sessao();
+  var souDono=s&&s.id===g.dono_id;
+  var posts=(await postsDa(g.id)).filter(function(p){return p.cat===cat;});
+  var amens=await amensDos(posts);
+  var h='';
+  if(!posts.length)h='<p class="centro">Nada por aqui ainda.</p>';
+  posts.forEach(function(p){h+=htmlPost(p,amens,s,souDono,false);});
+  var el=$(listaId); if(el)el.innerHTML=h;
+}
+/* Depois de apagar ou dar amém num post, a aba aberta (Cultos ou
+   Eventos) também precisa atualizar a lista dela. */
+function atualizarAbaAtual(){
+  if(vistaAtual==='cultos')renderListaPosts('lista-cultos','Cultos');
+  if(vistaAtual==='eventos')renderListaPosts('lista-eventos','Eventos');
 }
 async function adicionarPost(){
   var g=await igrejaPorId(igrejaAtualId);
@@ -1311,6 +1539,7 @@ async function apagarPost(postId){
     return;
   }
   await renderMural();
+  atualizarAbaAtual();
 }
 async function alternarAmem(postId){
   if(!await sessaoPronta()){
@@ -1327,6 +1556,7 @@ async function alternarAmem(postId){
   }
   $('msg-post').textContent='';
   await renderMural();
+  atualizarAbaAtual();
 }
 async function alternarComentarios(postId){
   var area=$('comentarios-'+postId);
@@ -1441,7 +1671,16 @@ async function renderMembros(){
   $('aviso-membros').textContent=souDono?'Você é o dono desta igreja: só você aprova e exclui membros.':'Só o pastor dono aprova novos membros e exclui quem fizer besteira.';
 }
 async function aprovarMembro(id){
-  if(sb)await sb.from('igreja_membros').update({status:'aprovado'}).eq('id',id);
+  if(!await sessaoPronta()){
+    $('msg-membros').textContent='Sua sessão acabou. Saia e entre de novo.';
+    return;
+  }
+  var r=await sb.from('igreja_membros').update({status:'aprovado'}).eq('id',id);
+  if(r.error){
+    $('msg-membros').textContent='Não consegui aprovar. Tente de novo.';
+    return;
+  }
+  $('msg-membros').textContent='';
   renderMembros();
 }
 async function excluirMembro(id){
@@ -1450,8 +1689,17 @@ async function excluirMembro(id){
   var mem=await membrosDa(g.id);
   var m=null; for(var i=0;i<mem.length;i++){if(mem[i].id===id)m=mem[i];}
   if(!m)return;
+  if(!await sessaoPronta()){
+    $('msg-membros').textContent='Sua sessão acabou. Saia e entre de novo.';
+    return;
+  }
   if(!confirm('Excluir '+m.nome+' da igreja?'))return;
-  if(sb)await sb.from('igreja_membros').delete().eq('id',id);
+  var r=await sb.from('igreja_membros').delete().eq('id',id);
+  if(r.error){
+    $('msg-membros').textContent='Não consegui excluir. Tente de novo.';
+    return;
+  }
+  $('msg-membros').textContent='';
   renderMembros();
 }
 
@@ -1460,6 +1708,22 @@ async function excluirMembro(id){
    a tela já vem com o e-mail dela e "Olá, nome" — é só tocar em
    Entrar. Sem marcar, a tela vem vazia e ela digita tudo de novo. */
 document.querySelectorAll('.foto-igreja').forEach(function(i){i.src=FOTO_PADRAO;});
+/* O cumprimento mostra o NOME do perfil, nunca o e-mail. Um nome
+   guardado que é só o começo do e-mail (de antes deste conserto)
+   é ignorado e vira só "Olá". */
+function nomeSaudacao(nome,email){
+  if(!nome)return '';
+  var n=String(nome).trim();
+  if(!n)return '';
+  if(n.indexOf('@')>=0)return '';
+  if(email&&n===String(email).split('@')[0])return '';
+  return n;
+}
+function mostrarOla(nome){
+  var el=$('ola-login'); if(!el)return;
+  el.textContent=nome?('Olá, '+nome):'Olá';
+  el.style.display='';
+}
 try{history.replaceState({tela:'tela-login'},'');}catch(e){}
 async function iniciar(){
   var lembrado=lerLembrar();
@@ -1503,16 +1767,19 @@ async function iniciar(){
   if(sess&&lembrado&&lembrado.email===sess.user.email){
     sessaoSalva=sess.user;
     $('login-email').value=lembrado.email;
-    $('ola-login').textContent='Olá, '+lembrado.nome;
-    $('ola-login').style.display='';
     $('salvar-login').checked=true;
+    /* Busca o nome do perfil no banco: o lembrete pode ter o nome
+       velho (o começo do e-mail) guardado de antes do conserto. */
+    await carregarSessao(sess.user);
+    var nomeOla=nomeSaudacao(sessao().nome,lembrado.email)||nomeSaudacao(lembrado.nome,lembrado.email);
+    if(sessao().nome)guardarLogin();
+    mostrarOla(nomeOla);
   }else{
     if(sess){try{await sb.auth.signOut();}catch(e){}}
     if(lembrado){
       $('login-email').value=lembrado.email;
-      $('ola-login').textContent='Olá, '+lembrado.nome;
-      $('ola-login').style.display='';
       $('salvar-login').checked=true;
+      mostrarOla(nomeSaudacao(lembrado.nome,lembrado.email));
     }
   }
   mostrar('tela-login',false);
