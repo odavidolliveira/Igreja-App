@@ -113,17 +113,16 @@ button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
   </div>
 </div>
 
-<!-- TELA 1B: CONFIRMAÇÃO DE E-MAIL -->
+<!-- TELA 1B: CONTA CRIADA -->
 <div class="tela" id="tela-confirmacao">
-  <div class="logo"><h1>Igreja <b>APP</b></h1><p>Confirme seu e-mail</p></div>
+  <div class="logo"><h1>Igreja <b>APP</b></h1><p>Bem-vindo</p></div>
   <div class="rolagem">
     <div class="cartao centro">
-      <div style="font-size:44px">✉️</div>
-      <h2>Quase lá</h2>
-      <p>Conta <b id="email-confirmacao"></b> criada.</p>
-      <p style="margin-top:10px">Na versão de teste não chega e-mail de confirmação. Toque no botão abaixo para entrar.</p>
-      <button onclick="confirmarEmail()" style="margin-top:12px">Já confirmei, entrar</button>
-      <button class="claro" onclick="mostrar('tela-login')">Voltar ao login</button>
+      <div style="font-size:44px">✅</div>
+      <h2>Conta criada</h2>
+      <p style="margin-top:10px">Sua conta está pronta. Toque no botão abaixo para entrar.</p>
+      <button class="gradiente" onclick="confirmarEmail()" style="margin-top:12px">Entrar →</button>
+      <p class="link" onclick="mostrar('tela-login')">Voltar ao login</p>
     </div>
   </div>
 </div>
@@ -334,7 +333,7 @@ button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
       <img id="igreja-qr" class="qr" alt="QR Code da igreja">
       <p>Mostre o QR Code para quem quiser entrar na igreja.</p>
     </div>
-    <p class="pequeno">Igreja APP · versão de teste v1</p>
+    <p class="pequeno">Igreja APP</p>
   </div>
 </div>
 
@@ -473,7 +472,7 @@ window.addEventListener('popstate',function(e){
   if(id==='tela-igreja')renderIgreja();
 });
 
-/* ===== CONTA / LOGIN COM CONFIRMAÇÃO POR E-MAIL (SIMULADA NA V1) ===== */
+/* ===== CONTA / LOGIN ===== */
 var modoCriar=false;
 function alternarModo(){
   modoCriar=!modoCriar;
@@ -492,7 +491,6 @@ function entrar(){
   if(!u)return msg('Conta não encontrada. Toque em Criar conta.');
   if(u.senha!==senha)return msg('Senha errada. Tente de novo.');
   if(!u.confirmado){
-    $('email-confirmacao').textContent=u.email;
     gravar('igreja_pendente',u.email);
     return mostrar('tela-confirmacao');
   }
@@ -512,7 +510,6 @@ function criarConta(){
   users.push({nome:nome,email:email,senha:senha,confirmado:false});
   gravar('igreja_users',users);
   gravar('igreja_pendente',email);
-  $('email-confirmacao').textContent=email;
   msg('');
   mostrar('tela-confirmacao');
 }
