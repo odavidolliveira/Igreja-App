@@ -36,10 +36,9 @@ label{display:block;font-size:14px;font-weight:600;color:#0c2d4d;margin:10px 0 4
 .cartao{background:#fff;border:1px solid #67e8f9;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(8,145,178,.18)}
 .cartao h2{font-size:18px;color:var(--c1);margin-bottom:8px}
 #vista-ovelhas h2{text-align:center}
-.papel.clicavel{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .cartao p{font-size:14px;line-height:1.5;color:#334155}
 input,textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid #67e8f9;background:#ecfeff;margin-bottom:8px;font-size:15px;font-family:inherit;color:#062a33}
-textarea{min-height:90px;resize:vertical}
+textarea{min-height:90px;resize:none}
 button{width:100%;padding:13px;border-radius:999px;border:0;background:var(--c1);color:#fff;font-size:16px;cursor:pointer;margin-bottom:8px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button.gradiente{background:linear-gradient(90deg,var(--c2),var(--c1));font-weight:700;font-size:18px}
 button.claro{background:#cffafe;color:var(--c1);border:1px solid var(--c2)}
@@ -90,6 +89,8 @@ button:disabled{opacity:.5}
 .etiqueta.pendente{background:#f59e0b}
 .etiqueta.dono{background:var(--c4)}
 .etiqueta.fixado{background:#0369a1}
+/* O botão do cargo na aba Ovelhas: só o pastor toca nele e escolhe o cargo. */
+select.cargo{width:auto;font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--c3);color:#fff;border:0;margin:0;cursor:pointer}
 .qr{display:block;margin:10px auto;width:150px;height:150px;border:2px dashed var(--c2);border-radius:12px;background:#fff;padding:6px}
 .centro{text-align:center}
 .pequeno{font-size:12px;color:#64748b;text-align:center;padding:0 16px 16px;line-height:1.5}
@@ -2124,39 +2125,54 @@ async function renderMembros(){
   var h='';
   lista.forEach(function(m){
     var eDono=ehDono(m);
-    var etiq=m.status==='pendente'?'<span class="etiqueta pendente">AGUARDANDO</span>':(eDono?'<span class="etiqueta dono">DONO</span>':'<span class="etiqueta">'+esc(m.papel.toUpperCase())+'</span>');
+    /* O botão do cargo é o único controle do cargo: só o dono, tocando
+       nele, vê as opções (todos os 6 cargos em sequência) e escolhe um.
+       Quem não é dono vê o selo normal e tocar nele não faz nada. */
+    var etiq;
+    if(m.status==='pendente')etiq='<span class="etiqueta pendente">AGUARDANDO</span>';
+    else if(eDono)etiq='<span class="etiqueta dono">DONO</span>';
+    else if(souDono){
+      var ops=CARGOS.slice();
+      if(ops.indexOf(m.papel)<0)ops.unshift(m.papel);
+      etiq='<select class="cargo" onchange="mudarCargo(\''+m.id+'\',this.value)">'+ops.map(function(c){return '<option'+(c===m.papel?' selected':'')+'>'+c+'</option>';}).join('')+'</select>';
+    }
+    else etiq='<span class="etiqueta">'+esc(m.papel.toUpperCase())+'</span>';
     if(!eDono&&m.status==='aprovado'&&m.fixado===true)etiq+=' <span class="etiqueta fixado">FIXADO</span>';
     var botoes='';
     if(souDono&&!eDono){
-      if(m.status==='pendente')botoes+='<button class="pequeno verde" onclick="event.stopPropagation();aprovarMembro(\''+m.id+'\')">Aprovar</button>';
-      if(m.status==='aprovado')botoes+='<button class="pequeno" onclick="event.stopPropagation();fixarMembro(\''+m.id+'\','+(m.fixado===true?'false':'true')+')">'+(m.fixado===true?'Desfixar':'Fixar')+'</button>';
-      botoes+='<button class="pequeno vermelho" onclick="event.stopPropagation();excluirMembro(\''+m.id+'\')">Excluir</button>';
+      if(m.status==='pendente')botoes+='<button class="pequeno verde" onclick="aprovarMembro(\''+m.id+'\')">Aprovar</button>';
+      if(m.status==='aprovado')botoes+='<button class="pequeno" onclick="fixarMembro(\''+m.id+'\','+(m.fixado===true?'false':'true')+')">'+(m.fixado===true?'Desfixar':'Fixar')+'</button>';
+      botoes+='<button class="pequeno vermelho" onclick="excluirMembro(\''+m.id+'\')">Excluir</button>';
     }
-    /* Só o dono promove, tocando no card de um membro aprovado. Os botões não promovem. */
-    var clique=(souDono&&!eDono&&m.status==='aprovado')?' onclick="promoverMembro(\''+m.id+'\')"':'';
-    var clicavel=clique?' clicavel':'';
-    h+='<div class="papel'+clicavel+'"'+clique+'><span><b>'+esc(m.nome)+'</b> · '+esc(m.papel)+'</span><span class="botoes-membro">'+etiq+' '+botoes+'</span></div>';
+    h+='<div class="papel"><span><b>'+esc(m.nome)+'</b> · '+esc(m.papel)+'</span><span class="botoes-membro">'+etiq+' '+botoes+'</span></div>';
   });
   $('lista-membros').innerHTML=h;
 }
-async function promoverMembro(id){
+/* ===== MUDAR O CARGO: SÓ O PASTOR, SÓ PELO BOTÃO DO CARGO =====
+   O pastor toca no botão do cargo no card (OVELHA, OBREIRO...) e
+   escolhe um dos 6 cargos em sequência — só isso ele edita, não
+   o perfil da pessoa. Quem não é dono nem vê o botão (vê o selo
+   normal) e tocar nele não faz nada. O toque no card não muda
+   mais o cargo. */
+async function mudarCargo(id,cargo){
   var g=await igrejaPorId(igrejaAtualId);
   if(!g)return;
+  var s=sessao();
+  if(!s||s.id!==g.dono_id)return; /* só o pastor */
+  if(CARGOS.indexOf(cargo)<0)return;
   var mem=await membrosDa(g.id);
   var m=null; for(var i=0;i<mem.length;i++){if(mem[i].id===id)m=mem[i];}
   if(!m||m.status!=='aprovado')return;
-  var s=sessao();
-  if(!s||s.id!==g.dono_id)return;
-  var i=CARGOS.indexOf(m.papel);
-  if(i<0)i=0; /* cargo antigo fora da sequência começa do começo */
-  if(i>=CARGOS.length-1)return; /* já é Pastor, o cargo mais alto */
+  if(m.papel===cargo)return;
   if(!await sessaoPronta()){
     $('msg-membros').textContent='Sua sessão acabou. Saia e entre de novo.';
+    renderMembros();
     return;
   }
-  var r=await sb.from('igreja_membros').update({papel:CARGOS[i+1]}).eq('id',id);
+  var r=await sb.from('igreja_membros').update({papel:cargo}).eq('id',id);
   if(r.error){
-    $('msg-membros').textContent='Não consegui promover. Tente de novo.';
+    $('msg-membros').textContent='Não consegui mudar o cargo. Tente de novo.';
+    renderMembros();
     return;
   }
   $('msg-membros').textContent='';
@@ -2207,11 +2223,11 @@ async function excluirMembro(id){
   $('msg-membros').textContent='';
   renderMembros();
 }
-
-/* ===== 18. INÍCIO: O APP SEMPRE ABRE NA TELA DE LOGIN =====
-   Nunca entra sozinho para dentro. Se a pessoa marcou "Salvar login",
-   a tela já vem com o e-mail dela e "Olá, nome" — é só tocar em
-   Entrar. Sem marcar, a tela vem vazia e ela digita tudo de novo. */
+/* ===== 18. INÍCIO: VOLTA LOGADO SE TIVER SESSÃO =====
+   Saiu, fechou o app, abriu de novo — já volta logado. Se existe
+   uma sessão válida salva, entra direto na igreja, sem passar
+   pela tela de login. Sem sessão, abre o login como antes.
+   Só o Sair desloga de verdade. */
 document.querySelectorAll('.foto-igreja').forEach(function(i){i.src=FOTO_PADRAO;});
 /* O cumprimento mostra o NOME do perfil, nunca o e-mail. Um nome
    guardado que é só o começo do e-mail (de antes deste conserto)
@@ -2269,23 +2285,20 @@ async function iniciar(){
     try{history.replaceState(null,'',location.pathname);}catch(e){}
     return posLogin();
   }
-  if(sess&&lembrado&&lembrado.email===sess.user.email){
+  /* Sessão válida salva: entra direto na igreja, sem passar pelo
+     login. Saiu, fechou o app, abriu de novo — já volta logado.
+     Só o Sair desloga de verdade. Sem sessão, cai no login. */
+  if(sess){
     sessaoSalva=sess.user;
+    $('salvar-login').checked=true;
+    await carregarSessao(sess.user);
+    guardarLogin();
+    return posLogin();
+  }
+  if(lembrado){
     $('login-email').value=lembrado.email;
     $('salvar-login').checked=true;
-    /* Busca o nome do perfil no banco: o lembrete pode ter o nome
-       velho (o começo do e-mail) guardado de antes do conserto. */
-    await carregarSessao(sess.user);
-    var nomeOla=nomeSaudacao(sessao().nome,lembrado.email)||nomeSaudacao(lembrado.nome,lembrado.email);
-    if(sessao().nome)guardarLogin();
-    mostrarOla(nomeOla);
-  }else{
-    if(sess){try{await sb.auth.signOut();}catch(e){}}
-    if(lembrado){
-      $('login-email').value=lembrado.email;
-      $('salvar-login').checked=true;
-      mostrarOla(nomeSaudacao(lembrado.nome,lembrado.email));
-    }
+    mostrarOla(nomeSaudacao(lembrado.nome,lembrado.email));
   }
   mostrar('tela-login',false);
 }
