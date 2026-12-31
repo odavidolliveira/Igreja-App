@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Igreja APP</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="var(--c1)">
+<style>
+:root{--c1:var(--c1);--c2:var(--c2);--c3:var(--c3);--c4:var(--c4)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:system-ui,Arial,sans-serif;background:#ecfeff;color:#062a33;max-width:480px;margin:0 auto;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.tela{display:none;flex-direction:column;height:100%;overflow:hidden}
+.tela.ativa{display:flex}
+.rolagem{flex:1;overflow-y:auto;padding:16px}
+.capa{position:relative;flex:none;height:230px;background:linear-gradient(180deg,var(--c1),var(--c2));overflow:hidden;border-radius:0 0 44px 44px}
+.capa img{width:100%;height:100%;object-fit:cover}
+.capa .nome{position:absolute;left:0;right:0;bottom:0;padding:18px;background:linear-gradient(180deg,transparent,rgba(4,42,51,.88));color:#fff}
+.capa .nome h1{font-size:30px;letter-spacing:1px}
+.capa .nome p{font-size:14px;color:#a5f3fc}
+.logo{text-align:center;padding:26px 16px 6px;flex:none}
+.logo h1{font-size:34px;color:var(--c4)}.logo h1 b{color:var(--c3)}
+.logo p{color:#475569;font-size:14px;margin-top:4px}
+.cartao{background:#fff;border:1px solid #67e8f9;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(8,145,178,.18)}
+.cartao h2{font-size:18px;color:var(--c1);margin-bottom:8px}
+.cartao p{font-size:14px;line-height:1.5;color:#334155}
+input,textarea,select{width:100%;padding:12px;border-radius:12px;border:1px solid #67e8f9;background:#ecfeff;margin-bottom:8px;font-size:15px;font-family:inherit;color:#062a33}
+textarea{min-height:90px;resize:vertical}
+button{width:100%;padding:13px;border-radius:999px;border:0;background:var(--c1);color:#fff;font-size:16px;cursor:pointer;margin-bottom:8px}
+button.claro{background:#cffafe;color:var(--c1);border:1px solid var(--c2)}
+button.pequeno{width:auto;padding:8px 16px;font-size:13px;margin:0 4px 0 0}
+button.vermelho{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
+button.verde{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+.opcao{display:block;width:100%;text-align:left;background:#fff;border:2px solid #67e8f9;border-radius:16px;padding:18px;margin-bottom:12px;cursor:pointer;box-shadow:0 2px 10px rgba(8,145,178,.15)}
+.opcao .icone{font-size:34px}
+.opcao b{display:block;font-size:19px;color:var(--c1);margin:6px 0 4px}
+.opcao span{font-size:14px;color:#475569;line-height:1.4}
+.leitura{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;border-radius:16px;padding:16px;margin-bottom:14px}
+.leitura h2{font-size:18px;margin-bottom:6px}
+.leitura p{font-size:14px;line-height:1.5;color:#ecfeff}
+.leitura .dia{font-size:12px;opacity:.85}
+.filtros{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.filtros button{width:auto;padding:8px 14px;font-size:13px;margin:0}
+.filtros button.ativo{background:var(--c4)}
+.post{border:1px solid #67e8f9;background:#f0fdff;border-radius:12px;padding:12px;margin-bottom:8px}
+.post b{color:var(--c1);font-size:14px}
+.post p{font-size:14px;color:#334155;line-height:1.45;margin-top:4px}
+.post .quem{font-size:12px;color:#64748b;margin-top:6px}
+.papel{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;border-radius:12px;border:1px solid #67e8f9;background:#ecfeff;margin-bottom:8px;font-size:14px}
+.papel .botoes-membro{flex:none}
+.etiqueta{font-size:11px;padding:4px 10px;border-radius:999px;background:var(--c3);color:#fff;white-space:nowrap}
+.etiqueta.pendente{background:#f59e0b}
+.etiqueta.dono{background:var(--c4)}
+.qr{display:block;margin:10px auto;width:150px;height:150px;border:2px dashed var(--c2);border-radius:12px;background:#fff;padding:6px}
+.centro{text-align:center}
+.pequeno{font-size:12px;color:#64748b;text-align:center;padding:0 16px 16px;line-height:1.5}
+.link{color:var(--c1);text-align:center;font-size:14px;cursor:pointer}
+#msg{color:#b91c1c;font-size:14px;text-align:center;min-height:18px;margin-bottom:6px}
+#msg-ok{color:#15803d;font-size:14px;text-align:center;min-height:18px;margin-bottom:6px}
+.topo-igreja{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px 0}
+.topo-igreja .sair{width:auto;padding:8px 16px;font-size:13px;margin:0;background:#cffafe;color:var(--c1);border:1px solid var(--c2)}
+.topo-igreja span{flex:1;font-size:13px;color:#475569}
+.foto-padrao{display:flex;gap:10px;align-items:center;border:1px dashed #67e8f9;border-radius:12px;padding:10px;margin-bottom:8px;background:#f0fdff}
+.foto-padrao img{width:64px;height:64px;object-fit:cover;border-radius:12px}
+.foto-padrao p{font-size:13px;color:#475569;line-height:1.4}
+.quadro-camera{position:relative;width:100%;aspect-ratio:3/4;max-height:46vh;background:#062a33;border-radius:16px;overflow:hidden;margin-bottom:10px;border:2px solid var(--c2)}
+.quadro-camera video{width:100%;height:100%;object-fit:cover;display:block}
+.quadro-camera .mira{position:absolute;inset:18%;border:3px solid var(--c2);border-radius:16px;pointer-events:none;box-shadow:0 0 0 9999px rgba(4,42,51,.45)}
+.quadro-camera .sem-camera{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a5f3fc;font-size:14px;text-align:center;padding:20px}
+.item-igreja{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;border-radius:12px;border:1px solid #67e8f9;background:#f0fdff;margin-bottom:8px}
+.item-igreja b{color:var(--c4);font-size:15px}
+.item-igreja span{font-size:13px;color:#64748b}
+</style>
+</head>
+<body>
+
+<!-- TELA 1: LOGIN -->
+<div class="tela ativa" id="tela-login">
+  <div class="capa">
+    <img src="https://images.unsplash.com/photo-1438032005730-c779502df39b?w=900&q=80" alt="Foto da igreja">
+    <div class="nome"><h1>Igreja APP</h1><p>O aplicativo da sua igreja</p></div>
+  </div>
+  <div class="rolagem">
+    <div class="cartao">
+      <h2>Entrar</h2>
+      <div id="msg"></div>
+      <input id="login-nome" placeholder="Seu nome (só para criar conta)">
+      <input id="login-email" type="email" placeholder="E-mail" autocomplete="email">
+      <input id="login-senha" type="password" placeholder="Senha" autocomplete="current-password">
+      <button onclick="entrar()">Entrar</button>
+      <button class="claro" onclick="criarConta()">Criar conta</button>
+    </div>
+    <p class="pequeno">Versão de teste v1. Depois de logado, essa tela some.</p>
+  </div>
+</div>
+
+<!-- TELA 1B: CONFIRMAÇÃO DE E-MAIL -->
+<div class="tela" id="tela-confirmacao">
+  <div class="logo"><h1>Igreja <b>APP</b></h1><p>Confirme seu e-mail</p></div>
+  <div class="rolagem">
+    <div class="cartao centro">
+      <div style="font-size:44px">✉️</div>
+      <h2>Enviamos uma confirmação para o seu e-mail</h2>
+      <p>Abra seu e-mail <b id="email-confirmacao"></b>, toque no link de confirmação e volte aqui.</p>
+      <p style="margin-top:10px">Na versão de teste, a confirmação é simulada no próprio aparelho.</p>
+      <button onclick="confirmarEmail()" style="margin-top:12px">Já confirmei, entrar</button>
+      <button class="claro" onclick="mostrar('tela-login')">Voltar ao login</button>
+    </div>
+  </div>
+</div>
+
+<!-- TELA 2: OPÇÕES -->
+<div class="tela" id="tela-opcoes">
+  <div class="logo"><h1>Igreja <b>APP</b></h1><p id="ola">O que você quer fazer?</p></div>
+  <div class="rolagem">
+    <button class="opcao" onclick="mostrar('tela-criar')">
+      <span class="icone">⛪</span>
+      <b>Criar a igreja</b>
+      <span>Cadastre sua igreja e seja o dono dela</span>
+    </button>
+    <button class="opcao" onclick="mostrar('tela-entrar')">
+      <span class="icone">🔍</span>
+      <b>Entrar em uma igreja</b>
+      <span>Busque pelo nome ou escaneie o QR Code</span>
+    </button>
+    <p class="link" onclick="sair()">Sair da conta</p>
+  </div>
+</div>
+
+<!-- TELA 3: CRIAR IGREJA (ABA DE PERFIL) -->
+<div class="tela" id="tela-criar">
+  <div class="logo"><h1>Igreja <b>APP</b></h1><p>Perfil da igreja</p></div>
+  <div class="rolagem">
+    <div class="cartao">
+      <h2>⛪ Criar a igreja</h2>
+      <p>Quem cria a igreja vira o dono dela, o pastor titular: só ele edita, aprova e exclui, sem aprovação de ninguém.</p>
+      <div class="foto-padrao">
+        <img src="https://images.unsplash.com/photo-1438032005730-c779502df39b?w=200&q=80" alt="Foto padrão da igreja">
+        <p><b>Foto padrão da igreja.</b><br>A foto da capa é a mesma para todas as igrejas e ninguém edita.</p>
+      </div>
+      <div id="msg-criar"></div>
+      <input id="nova-nome" placeholder="Nome da igreja">
+      <input id="nova-cidade" placeholder="Cidade">
+      <input id="nova-endereco" placeholder="Endereço">
+      <input id="nova-pastor" placeholder="Nome do pastor">
+      <select id="nova-cargo">
+        <option>Pastor Presidente</option>
+        <option>Pastor</option>
+        <option>Bispo</option>
+        <option>Apóstolo</option>
+        <option>Presbítero</option>
+        <option>Evangelista</option>
+        <option>Missionário</option>
+      </select>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#334155;margin:6px 0 10px"><input type="checkbox" id="nova-termos" style="width:auto;margin:2px 0 0"> Li e aceito os termos de uso</label>
+      <button onclick="criarIgreja()">Salvar e criar minha igreja</button>
+      <div id="area-qr" style="display:none">
+        <p class="centro">Sua igreja ganhou link e QR Code:</p>
+        <p class="centro"><b id="link-igreja"></b></p>
+        <img id="img-qr" class="qr" alt="QR Code da igreja">
+        <button class="claro" onclick="abrirIgrejaAtual()">Entrar na minha igreja</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TELA 4: ENTRAR EM UMA IGREJA -->
+<div class="tela" id="tela-entrar">
+  <div class="logo"><h1>Igreja <b>APP</b></h1><p>Entrar em uma igreja</p></div>
+  <div class="rolagem">
+    <div class="cartao">
+      <h2>🔍 Buscar pelo nome</h2>
+      <input id="busca-igreja" placeholder="Nome da igreja" oninput="listarIgrejas()">
+      <div id="lista-igrejas"></div>
+    </div>
+    <div class="cartao centro">
+      <h2>📷 Tem o QR Code?</h2>
+      <p>Escaneie com a câmera e entre rapidinho na sua igreja.</p>
+      <button onclick="abrirScan()" style="margin-top:10px">Escanear QR Code</button>
+    </div>
+  </div>
+</div>
+
+<!-- TELA 5: ESCANEAR QR CODE -->
+<div class="tela" id="tela-scan">
+  <div class="logo"><h1>Igreja <b>APP</b></h1><p>Escanear QR Code</p></div>
+  <div class="rolagem">
+    <div class="quadro-camera">
+      <video id="camera" autoplay playsinline muted></video>
+      <div class="mira"></div>
+      <div class="sem-camera" id="sem-camera" style="display:none">Câmera indisponível neste aparelho.<br>Use o campo abaixo para colar o link.</div>
+    </div>
+    <div class="cartao">
+      <h2>Ou cole o link</h2>
+      <p>Se a câmera não abrir, cole o link da igreja (igreja.app/...) ou o nome dela.</p>
+      <input id="link-qr" placeholder="igreja.app/nome-da-igreja">
+      <button onclick="entrarPorLink()">Entrar pelo link</button>
+    </div>
+  </div>
+</div>
+
+<!-- TELA PERFIL: SÓ O CRIADOR EDITA -->
+<div class="tela" id="tela-perfil">
+  <div class="logo"><h1>Igreja <b>APP</b></h1><p>Perfil da minha igreja</p></div>
+  <div class="rolagem">
+    <div class="cartao">
+      <h2>✏️ Editar perfil</h2>
+      <p>Só quem criou a igreja edita aqui. A foto da capa é padrão e ninguém edita.</p>
+      <div id="msg-perfil"></div>
+      <input id="perfil-nome" placeholder="Nome da igreja">
+      <input id="perfil-cidade" placeholder="Cidade">
+      <input id="perfil-endereco" placeholder="Endereço">
+      <input id="perfil-pastor" placeholder="Nome do pastor">
+      <select id="perfil-cargo">
+        <option>Pastor Presidente</option>
+        <option>Pastor</option>
+        <option>Bispo</option>
+        <option>Apóstolo</option>
+        <option>Presbítero</option>
+        <option>Evangelista</option>
+        <option>Missionário</option>
+      </select>
+      <h2 style="margin-top:10px">🎨 Cores do tema</h2>
+      <p>Escolha a cor do app da sua igreja:</p>
+      <div id="temas" style="display:flex;gap:10px;margin:8px 0 12px"></div>
+      <button onclick="salvarPerfil()">Salvar perfil</button>
+      <button class="claro" onclick="mostrar('tela-igreja')">Voltar para a igreja</button>
+    </div>
+  </div>
+</div>
+
+<!-- TELA LEITURA: 365 DIAS, EM ORDEM CRONOLÓGICA -->
+<div class="tela" id="tela-leitura">
+  <div class="logo"><h1>Igreja <b>APP</b></h1><p>Leitura da Bíblia em 1 ano</p></div>
+  <div class="rolagem">
+    <div class="leitura">
+      <h2>📖 <span id="ler-titulo"></span></h2>
+      <p class="dia" id="ler-dia"></p>
+      <p style="margin-top:8px;font-size:19px"><b id="ler-ref"></b></p>
+      <p id="ler-estudo" style="margin-top:10px"></p>
+    </div>
+    <div class="cartao">
+      <h2>📝 Ensinamento do dia</h2>
+      <p id="ler-ensinamento"></p>
+    </div>
+    <button onclick="mudarDia(-1)">‹ Dia anterior</button>
+    <button onclick="mudarDia(1)">Próximo dia ›</button>
+    <button class="claro" onclick="marcarLida()">✓ Marcar como lida</button>
+    <div id="msg-lida"></div>
+    <button class="claro" onclick="mostrar('tela-igreja')">Voltar para a igreja</button>
+  </div>
+</div>
+
+<!-- TELA 6: IGREJA -->
+<div class="tela" id="tela-igreja">
+  <div class="topo-igreja">
+    <span id="voce-igreja"></span>
+    <button class="sair" id="btn-perfil" style="display:none" onclick="abrirPerfil()">Editar perfil</button>
+    <button class="sair" onclick="trocarIgreja()">Trocar de igreja</button>
+  </div>
+  <div class="rolagem">
+    <div class="capa" style="height:200px">
+      <img src="https://images.unsplash.com/photo-1438032005730-c779502df39b?w=900&q=80" alt="Foto da igreja">
+      <div class="nome">
+        <h1 id="igreja-nome"></h1>
+        <p id="igreja-pastor"></p>
+        <p id="igreja-cidade"></p>
+        <p id="igreja-endereco"></p>
+      </div>
+    </div>
+    <div style="height:16px"></div>
+    <div class="leitura">
+      <h2>📖 Leitura de hoje</h2>
+      <p class="dia" id="leitura-dia">Dia 1 de 365</p>
+      <p style="margin-top:6px"><b id="leitura-ref">Gênesis 1</b> — <span id="leitura-titulo">A criação</span></p>
+      <p id="leitura-estudo" style="margin-top:6px"></p>
+      <button class="claro" style="margin-top:10px;background:#fff;color:#0891b2" onclick="abrirLeitura(diaAtual())">Continuar leitura →</button>
+      <button class="claro" style="margin-top:10px;background:transparent;color:#fff;border:1px solid #fff" onclick="abrirDiario()">✏️ Diário</button>
+    </div>
+    <div class="cartao" id="cartao-culto">
+      <h2>🕊️ Próximo culto</h2>
+      <p id="proximo-culto">Nenhum culto publicado ainda.</p>
+    </div>
+    <div class="cartao" id="cartao-diario" style="display:none">
+      <h2>✏️ Diário — <span id="diario-dia"></span></h2>
+      <p>O que Deus falou com você hoje?</p>
+      <textarea id="diario-texto" placeholder="Escreva aqui o que aprendeu..."></textarea>
+      <button onclick="salvarDiario()">Salvar no diário</button>
+      <div id="msg-diario"></div>
+    </div>
+    <div class="cartao">
+      <h2>Mural</h2>
+      <div class="filtros" id="filtros-mural">
+        <button class="ativo" data-f="Todos" onclick="filtrarMural('Todos',this)">Todos</button>
+        <button data-f="Avisos" onclick="filtrarMural('Avisos',this)">Avisos</button>
+        <button data-f="Cultos" onclick="filtrarMural('Cultos',this)">Cultos</button>
+        <button data-f="Eventos" onclick="filtrarMural('Eventos',this)">Eventos</button>
+        <button data-f="Oração" onclick="filtrarMural('Oração',this)">Pedidos de oração</button>
+      </div>
+      <div id="lista-posts"></div>
+      <select id="novo-post-cat">
+        <option>Avisos</option><option>Cultos</option><option>Eventos</option><option>Oração</option>
+      </select>
+      <input id="novo-post-texto" placeholder="Escreva no mural...">
+      <button onclick="adicionarPost()">Publicar no mural</button>
+    </div>
+    <div class="cartao">
+      <h2>Quem é quem</h2>
+      <div id="lista-membros"></div>
+      <p id="aviso-membros" style="margin-top:8px"></p>
+    </div>
+    <div class="cartao centro">
+      <h2>Divulgue sua igreja</h2>
+      <p>Link: <b id="igreja-link"></b></p>
+      <img id="igreja-qr" class="qr" alt="QR Code da igreja">
+      <p>Mostre o QR Code para quem quiser entrar na igreja.</p>
+    </div>
+    <p class="pequeno">Igreja APP · versão de teste v1</p>
+  </div>
+</div>
+
+<script>
+var FOTO_PADRAO='https://images.unsplash.com/photo-1438032005730-c779502df39b?w=900&q=80';
+function $(id){return document.getElementById(id);}
+function ler(ch,padrao){try{var v=JSON.parse(localStorage.getItem(ch));return v===null||v===undefined?padrao:v;}catch(e){return padrao;}}
+function gravar(ch,v){localStorage.setItem(ch,JSON.stringify(v));}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function slugify(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'igreja';}
+function sessao(){return ler('igreja_sessao',null);}
+function igrejaAtual(){return ler('igreja_atual',null);}
+
+/* ===== PLANO CRONOLÓGICO DE 1 ANO (a história, não a ordem dos livros) ===== */
+var PLANO=[
+{dia:1,leitura:'Gênesis 1',titulo:'A criação',estudo:'No princípio Deus criou os céus e a terra. Tudo começa com Deus, não com o acaso.'},
+{dia:2,leitura:'Gênesis 2',titulo:'O jardim do Éden',estudo:'Deus forma o homem, planta um jardim e dá um trabalho: cuidar da criação.'},
+{dia:3,leitura:'Gênesis 3',titulo:'A queda do homem',estudo:'A serpente engana, o homem desobedece e o pecado entra no mundo. Mas Deus já promete um Salvador.'},
+{dia:4,leitura:'Gênesis 4',titulo:'Caim e Abel',estudo:'Dois irmãos, duas ofertas. Deus vê o coração, não só o que as mãos trazem.'},
+{dia:5,leitura:'Gênesis 5',titulo:'De Adão a Noé',estudo:'Dez gerações passam e a morte lembra: o salário do pecado é a morte, mas a história continua.'},
+{dia:6,leitura:'Gênesis 6',titulo:'Noé encontra graça',estudo:'A maldade cresceu, mas Noé achou graça aos olhos de Deus. A graça sempre vem antes do juízo.'},
+{dia:7,leitura:'Gênesis 7',titulo:'O dilúvio',estudo:'As águas cobrem a terra. Quem entra na arca é salvo: Deus sempre guarda um resto.'},
+{dia:8,leitura:'Gênesis 8',titulo:'As águas baixam',estudo:'A pomba volta com um ramo de oliveira. Depois da tempestade, Deus lembra da sua aliança.'},
+{dia:9,leitura:'Gênesis 9',titulo:'A aliança com Noé',estudo:'O arco-íris no céu é o sinal: Deus promete nunca mais destruir a terra com água.'},
+{dia:10,leitura:'Gênesis 10',titulo:'As nações',estudo:'Dos filhos de Noé nascem as nações. A humanidade se espalha pela terra.'},
+{dia:11,leitura:'Gênesis 11',titulo:'A torre de Babel',estudo:'O homem quer chegar ao céu com as próprias mãos. Deus confunde as línguas e espalha os povos.'},
+{dia:12,leitura:'Jó 1-2',titulo:'Jó é provado',estudo:'Jó perde tudo num só dia, mas não abandona a Deus. A fé verdadeira não depende das bênçãos.'},
+{dia:13,leitura:'Jó 3-5',titulo:'O lamento de Jó',estudo:'Jó amaldiçoa o dia em que nasceu. Chorar diante de Deus também é oração.'},
+{dia:14,leitura:'Jó 6-9',titulo:'Jó responde aos amigos',estudo:'Os amigos tentam explicar o sofrimento com fórmulas. Jó sabe: a dor nem sempre é castigo.'},
+{dia:15,leitura:'Jó 10-13',titulo:'Jó clama por justiça',estudo:'Jó quer falar com Deus cara a cara. Ele não entende, mas continua procurando a Deus.'},
+{dia:16,leitura:'Jó 14-17',titulo:'A esperança de Jó',estudo:'Se o homem morrer, tornará a viver? Jó crê que o seu Redentor vive.'},
+{dia:17,leitura:'Jó 18-21',titulo:'O debate continua',estudo:'Os amigos insistem que o ímpio sempre cai. Jó vê que nem sempre é assim nesta vida.'},
+{dia:18,leitura:'Jó 22-26',titulo:'A sabedoria de Deus',estudo:'Onde está a sabedoria? Jó descobre que temer ao Senhor é o começo dela.'},
+{dia:19,leitura:'Jó 27-31',titulo:'A defesa de Jó',estudo:'Jó faz um balanço da própria vida: íntegro diante de Deus e dos homens.'},
+{dia:20,leitura:'Jó 32-37',titulo:'Eliú fala',estudo:'Um jovem toma a palavra: Deus fala de muitas maneiras, até pelo sofrimento.'},
+{dia:21,leitura:'Jó 38-39',titulo:'Deus responde',estudo:'Do redemoinho, Deus mostra a Jó a grandeza da criação. Quem somos nós para questionar?'},
+{dia:22,leitura:'Jó 40-42',titulo:'Jó se arrepende e é restaurado',estudo:'Jó se humilha, ora pelos amigos e Deus lhe devolve tudo em dobro. O fim é melhor que o começo.'},
+{dia:23,leitura:'Gênesis 12',titulo:'O chamado de Abrão',estudo:'Sai da tua terra. Abrão obedece sem saber para onde vai — e nasce a promessa de um povo.'},
+{dia:24,leitura:'Gênesis 13-14',titulo:'Abrão e Ló',estudo:'Abrão abre mão do melhor para manter a paz. Quem confia em Deus não precisa brigar por bênção.'},
+{dia:25,leitura:'Gênesis 15',titulo:'A aliança com Abrão',estudo:'Deus promete descendência como as estrelas. Abrão crê, e isso lhe é contado como justiça.'},
+{dia:26,leitura:'Gênesis 16',titulo:'Ismael nasce',estudo:'Sarai tenta ajudar Deus com as próprias mãos. A pressa gera conflito que dura gerações.'},
+{dia:27,leitura:'Gênesis 17',titulo:'A aliança da circuncisão',estudo:'Abrão vira Abraão, pai de multidões. Deus confirma a aliança com um sinal no corpo.'},
+{dia:28,leitura:'Gênesis 18',titulo:'A visita do Senhor',estudo:'Três visitantes anunciam: Sara terá um filho. Para Deus, nada é impossível.'},
+{dia:29,leitura:'Gênesis 19',titulo:'Sodoma e Gomorra',estudo:'Ló escapa por pouco. O juízo cai sobre a cidade, mas a misericórdia alcança quem ouve.'},
+{dia:30,leitura:'Gênesis 20-21',titulo:'Isaque nasce',estudo:'Sara ri de alegria: o filho da promessa nasceu. Deus cumpre o que promete, no tempo dele.'},
+{dia:31,leitura:'Gênesis 22',titulo:'O sacrifício de Isaque',estudo:'Abraão sobe o monte com o filho. Deus provê o cordeiro — e aponta para o Cordeiro de Deus.'},
+{dia:32,leitura:'Gênesis 23-24',titulo:'Rebeca, esposa de Isaque',estudo:'O servo ora e Deus guia cada passo. Rebeca é a resposta de uma oração feita no caminho.'},
+{dia:33,leitura:'Gênesis 25',titulo:'Esaú e Jacó',estudo:'Esaú troca a bênção por um prato de lentilhas. O que é eterno não se vende por fome.'},
+{dia:34,leitura:'Gênesis 26',titulo:'Isaque em Gerar',estudo:'Isaque semeia em terra de fome e colhe cem por um. Deus abençoa quem fica onde ele mandou.'},
+{dia:35,leitura:'Gênesis 27',titulo:'A bênção de Jacó',estudo:'Jacó engana o pai e rouba a bênção. O engano traz consequências que o seguem por anos.'},
+{dia:36,leitura:'Gênesis 28',titulo:'A escada de Jacó',estudo:'Num sonho, Jacó vê o céu aberto. O Deus de Abraão e Isaque agora é o Deus dele também.'},
+{dia:37,leitura:'Gênesis 29-30',titulo:'Jacó em Harã',estudo:'Jacó é enganado como enganou. Trabalha 14 anos por Raquel e Deus multiplica seu rebanho.'},
+{dia:38,leitura:'Gênesis 31',titulo:'Jacó volta para casa',estudo:'Depois de 20 anos, Jacó volta. Deus o livra de Labão e de Esaú: quem volta, volta guardado.'},
+{dia:39,leitura:'Gênesis 32-33',titulo:'Jacó luta com Deus',estudo:'Jacó luta a noite toda e sai mancando, mas abençoado. Israel nasce de uma luta com Deus.'},
+{dia:40,leitura:'Gênesis 34-36',titulo:'Dina e Esaú',estudo:'A família de Jacó cresce e se fere. Deus continua a história mesmo com gente imperfeita.'},
+{dia:41,leitura:'Gênesis 37',titulo:'José é vendido',estudo:'Os irmãos vendem José por inveja. O sonho de Deus não morre num poço.'},
+{dia:42,leitura:'Gênesis 38',titulo:'Judá e Tamar',estudo:'No meio da história de José, Judá aprende que Deus usa até os erros para cumprir o plano.'},
+{dia:43,leitura:'Gênesis 39',titulo:'José no Egito',estudo:'Escravo e preso, mas o Senhor era com José. A presença de Deus não depende do lugar.'},
+{dia:44,leitura:'Gênesis 40',titulo:'O copeiro e o padeiro',estudo:'José interpreta sonhos na prisão e pede: lembra-te de mim. A espera também faz parte do plano.'},
+{dia:45,leitura:'Gênesis 41',titulo:'José diante de Faraó',estudo:'Dois anos depois, Faraó sonha e José sai da prisão direto para o palácio. O tempo de Deus chegou.'},
+{dia:46,leitura:'Gênesis 42-43',titulo:'Os irmãos vão ao Egito',estudo:'A fome leva os irmãos ao Egito, diante de José, que não reconhecem. O passado volta para ser curado.'},
+{dia:47,leitura:'Gênesis 44-45',titulo:'José se revela',estudo:'Não fostes vós que me enviastes para cá, mas Deus. O mal que fizeram virou salvação para muitos.'},
+{dia:48,leitura:'Gênesis 46-47',titulo:'Israel desce ao Egito',estudo:'Jacó desce ao Egito com 70 pessoas. Uma família vira um povo — e o Egito vira casa.'},
+{dia:49,leitura:'Gênesis 48-50',titulo:'A morte de Jacó e José',estudo:'Jacó abençoa os filhos e José pede: levem meus ossos quando Deus vos visitar. A fé olha para a frente.'},
+{dia:50,leitura:'Êxodo 1',titulo:'A escravidão no Egito',estudo:'Um novo Faraó não conhece José e escraviza o povo. Mas quanto mais afligidos, mais se multiplicavam.'},
+{dia:51,leitura:'Êxodo 2',titulo:'O nascimento de Moisés',estudo:'Uma mãe esconde o filho no Nilo e a filha de Faraó o cria. Deus prepara o libertador desde o berço.'},
+{dia:52,leitura:'Êxodo 3-4',titulo:'A sarça ardente',estudo:'Eu Sou me enviou a ti. Moisés se sente incapaz, mas Deus dá os sinais e o irmão Arão.'},
+{dia:53,leitura:'Êxodo 5-6',titulo:'Moisés diante de Faraó',estudo:'O trabalho piora quando a libertação começa. Deus renova a promessa: eu vos tirarei.'},
+{dia:54,leitura:'Êxodo 7-8',titulo:'As pragas começam',estudo:'Água em sangue, rãs, piolhos e moscas. Faraó endurece o coração diante de cada sinal.'},
+{dia:55,leitura:'Êxodo 9-10',titulo:'Mais pragas',estudo:'Peste, úlceras, granizo, gafanhotos e trevas. O Egito quebra, mas Faraó não se rende.'},
+{dia:56,leitura:'Êxodo 11-12',titulo:'A Páscoa',estudo:'O cordeiro, o sangue na porta e a saída à meia-noite. A Páscoa é a noite da libertação.'},
+{dia:57,leitura:'Êxodo 13-14',titulo:'A travessia do Mar Vermelho',estudo:'O mar se abre e o povo passa a pé enxuto. O exército de Faraó fica no fundo do mar.'},
+{dia:58,leitura:'Êxodo 15',titulo:'O cântico de Moisés',estudo:'Depois do milagre, o povo canta. A adoração é a resposta de quem viu Deus agir.'},
+{dia:59,leitura:'Êxodo 16',titulo:'O maná',estudo:'Deus dá pão do céu todos os dias. O maná ensina: confie no pão de hoje, não no de amanhã.'},
+{dia:60,leitura:'Êxodo 17-18',titulo:'Água da rocha e Jetro',estudo:'Moisés fere a rocha e sai água. Jetro ensina a dividir o trabalho: ninguém lidera sozinho.'}
+];
+var PLANO_EXTRA=[
+{leitura:'Êxodo 19',titulo:'No monte Sinai',estudo:'O povo chega ao Sinai. Deus propõe uma aliança: sereis o meu povo.'},
+{leitura:'Êxodo 20',titulo:'Os dez mandamentos',estudo:'Deus escreve a lei em pedra. Os mandamentos mostram quem Deus é e como viver.'},
+{leitura:'Êxodo 21-23',titulo:'As leis do povo',estudo:'A lei desce para o dia a dia: justiça, cuidado com o próximo e com o estrangeiro.'},
+{leitura:'Êxodo 24',titulo:'A aliança é selada',estudo:'Moisés sobe o monte com os anciãos e a aliança é selada com sangue.'},
+{leitura:'Êxodo 25-27',titulo:'O tabernáculo',estudo:'Deus mostra o modelo do tabernáculo: ele quer morar no meio do povo.'},
+{leitura:'Êxodo 28-29',titulo:'Os sacerdotes',estudo:'Arão e os filhos são separados para o sacerdócio. Deus veste quem ele chama.'},
+{leitura:'Êxodo 30-31',titulo:'O altar e os artesãos',estudo:'Deus dá o incenso, o azeite e os artesãos cheios do Espírito para construir.'},
+{leitura:'Êxodo 32',titulo:'O bezerro de ouro',estudo:'Enquanto Moisés está no monte, o povo faz um bezerro. A idolatria nasce da impaciência.'},
+{leitura:'Êxodo 33',titulo:'A presença de Deus',estudo:'Moisés pede: mostra-me a tua glória. Deus passa e proclama o seu nome.'},
+{leitura:'Êxodo 34',titulo:'Novas tábuas',estudo:'Deus escreve de novo as tábuas. A aliança é renovada depois do pecado.'},
+{leitura:'Êxodo 35-36',titulo:'O povo oferta',estudo:'O povo traz tanto material que Moisés manda parar. Coração generoso constrói a casa de Deus.'},
+{leitura:'Êxodo 37-38',titulo:'A mobília do tabernáculo',estudo:'Bezalel constrói cada peça conforme o modelo. Fidelidade também é adoração.'},
+{leitura:'Êxodo 39-40',titulo:'A glória enche o tabernáculo',estudo:'A nuvem cobre a tenda e a glória do Senhor a enche. Deus mora no meio do povo.'},
+{leitura:'Levítico 1-3',titulo:'As ofertas',estudo:'Holocausto, oferta de cereais e oferta pacífica: formas de se aproximar de Deus.'},
+{leitura:'Levítico 4-5',titulo:'Oferta pelo pecado',estudo:'O pecado tem preço, e Deus provê o sacrifício. A culpa tem perdão.'}
+];
+
+/* ===== DADOS INICIAIS (SEMENTE) ===== */
+function seed(){
+  if(!localStorage.getItem('igreja_igrejas')) gravar('igreja_igrejas',[]);
+  if(!localStorage.getItem('igreja_users')) gravar('igreja_users',[]);
+  if(!localStorage.getItem('igreja_inicio')) gravar('igreja_inicio',new Date().toDateString());
+}
+function igrejas(){return ler('igreja_igrejas',[]);}
+function igrejaPorId(id){var l=igrejas();for(var i=0;i<l.length;i++){if(l[i].id===id)return l[i];}return null;}
+function membrosDa(id){return ler('igreja_membros_'+id,[]);}
+function postsDa(id){return ler('igreja_posts_'+id,[]);}
+function diaAtual(){
+  var ini=new Date(ler('igreja_inicio',new Date().toDateString()));
+  var hoje=new Date(); hoje.setHours(0,0,0,0); ini.setHours(0,0,0,0);
+  var d=Math.floor((hoje-ini)/86400000)+1;
+  if(d<1)d=1; if(d>365)d=365; return d;
+}
+function leituraDoDia(d){
+  if(d<=PLANO.length)return PLANO[d-1];
+  var e=PLANO_EXTRA[d-PLANO.length-1];
+  if(e)return {dia:d,leitura:e.leitura,titulo:e.titulo,estudo:e.estudo};
+  return {dia:d,leitura:'Continue a leitura',titulo:'O plano continua',estudo:'O plano cronológico completo de 365 dias está sendo montado. Continue lendo a Bíblia todos os dias.'};
+}
+
+/* ===== NAVEGAÇÃO (sem botão de voltar na tela: usa o < do celular) ===== */
+var telaAtual='tela-login';
+function mostrar(id,empurrar){
+  fecharCamera();
+  document.querySelectorAll('.tela').forEach(function(t){t.classList.remove('ativa');});
+  $(id).classList.add('ativa');
+  telaAtual=id;
+  if(empurrar!==false){try{history.pushState({tela:id},'');}catch(e){}}
+  window.scrollTo(0,0);
+}
+window.addEventListener('popstate',function(e){
+  var id=(e.state&&e.state.tela)?e.state.tela:(sessao()?'tela-opcoes':'tela-login');
+  if(id==='tela-login'&&sessao())id='tela-opcoes';
+  fecharCamera();
+  document.querySelectorAll('.tela').forEach(function(t){t.classList.remove('ativa');});
+  $(id).classList.add('ativa');
+  telaAtual=id;
+  if(id==='tela-entrar')listarIgrejas();
+  if(id==='tela-igreja')renderIgreja();
+});
+
+/* ===== CONTA / LOGIN COM CONFIRMAÇÃO POR E-MAIL (SIMULADA NA V1) ===== */
+function msg(t){$('msg').textContent=t||'';}
+function entrar(){
+  var email=$('login-email').value.trim().toLowerCase();
+  var senha=$('login-senha').value;
+  var users=ler('igreja_users',[]);
+  var u=null; for(var i=0;i<users.length;i++){if(users[i].email===email)u=users[i];}
+  if(!u)return msg('Conta não encontrada. Toque em Criar conta.');
+  if(u.senha!==senha)return msg('Senha errada. Tente de novo.');
+  if(!u.confirmado){
+    $('email-confirmacao').textContent=u.email;
+    gravar('igreja_pendente',u.email);
+    return mostrar('tela-confirmacao');
+  }
+  gravar('igreja_sessao',{nome:u.nome,email:u.email});
+  msg('');
+  irOpcoes();
+}
+function criarConta(){
+  var nome=$('login-nome').value.trim();
+  var email=$('login-email').value.trim().toLowerCase();
+  var senha=$('login-senha').value;
+  if(!nome)return msg('Digite seu nome.');
+  if(!email||email.indexOf('@')<0)return msg('Digite um e-mail válido.');
+  if(!senha||senha.length<4)return msg('A senha precisa de 4 caracteres ou mais.');
+  var users=ler('igreja_users',[]);
+  for(var i=0;i<users.length;i++){if(users[i].email===email)return msg('Esse e-mail já tem conta. Toque em Entrar.');}
+  users.push({nome:nome,email:email,senha:senha,confirmado:false});
+  gravar('igreja_users',users);
+  gravar('igreja_pendente',email);
+  $('email-confirmacao').textContent=email;
+  msg('');
+  mostrar('tela-confirmacao');
+}
+function confirmarEmail(){
+  var email=ler('igreja_pendente','');
+  var users=ler('igreja_users',[]);
+  var u=null; for(var i=0;i<users.length;i++){if(users[i].email===email){users[i].confirmado=true;u=users[i];}}
+  if(!u)return mostrar('tela-login');
+  gravar('igreja_users',users);
+  localStorage.removeItem('igreja_pendente');
+  gravar('igreja_sessao',{nome:u.nome,email:u.email});
+  irOpcoes();
+}
+function irOpcoes(){
+  var s=sessao();
+  $('ola').textContent=s?('Olá, '+s.nome.split(' ')[0]+'. O que você quer fazer?'):'O que você quer fazer?';
+  mostrar('tela-opcoes');
+}
+function sair(){
+  localStorage.removeItem('igreja_sessao');
+  mostrar('tela-login');
+}
+
+/* ===== CRIAR A IGREJA (ABA DE PERFIL) ===== */
+function criarIgreja(){
+  var nome=$('nova-nome').value.trim();
+  var cidade=$('nova-cidade').value.trim();
+  var endereco=$('nova-endereco').value.trim();
+  var pastor=$('nova-pastor').value.trim()||(sessao()?sessao().nome:'');
+  var cargo=$('nova-cargo').value;
+  var m=$('msg-criar');
+  if(!$('nova-termos').checked){m.textContent='Aceite os termos de uso para criar a igreja.';m.style.color='#b91c1c';return;}
+  if(!nome||!cidade||!endereco||!pastor){m.textContent='Preencha nome da igreja, cidade, endereço e pastor.';m.style.color='#b91c1c';return;}
+  var id=slugify(nome);
+  if(igrejaPorId(id)){m.textContent='Já existe uma igreja com esse nome. Mude o nome.';m.style.color='#b91c1c';return;}
+  var s=sessao();
+  var ig={id:id,nome:nome,cidade:cidade,endereco:endereco,pastor:pastor,cargo:cargo,donoEmail:s?s.email:'',foto:FOTO_PADRAO,link:'igreja.app/'+id,criadoEm:Date.now()};
+  var l=igrejas(); l.push(ig); gravar('igreja_igrejas',l);
+  gravar('igreja_membros_'+id,[{nome:pastor,papel:'Pastor',status:'aprovado',email:s?s.email:''}]);
+  gravar('igreja_posts_'+id,[{cat:'Avisos',texto:'Bem-vindos à '+nome+'! Esta é a nossa primeira publicação no mural.',quem:pastor,quando:'Hoje'}]);
+  gravar('igreja_atual',id);
+  m.textContent=''; 
+  $('link-igreja').textContent=ig.link;
+  $('img-qr').src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent('https://'+ig.link);
+  $('area-qr').style.display='';
+}
+function abrirIgrejaAtual(){
+  var id=igrejaAtual();
+  if(id)entrarIgreja(id);
+}
+
+/* ===== ENTRAR EM UMA IGREJA / QR CODE ===== */
+function listarIgrejas(){
+  var q=($('busca-igreja').value||'').toLowerCase();
+  var l=igrejas().filter(function(g){return !q||g.nome.toLowerCase().indexOf(q)>=0||g.cidade.toLowerCase().indexOf(q)>=0;});
+  var h='';
+  if(!l.length)h='<p class="centro">Nenhuma igreja encontrada com esse nome.</p>';
+  l.forEach(function(g){
+    h+='<div class="item-igreja"><div><b>'+esc(g.nome)+'</b><br><span>'+esc(g.cidade)+' · '+esc(g.endereco)+'</span></div><button class="pequeno" onclick="entrarIgreja(\''+g.id+'\')">Entrar</button></div>';
+  });
+  $('lista-igrejas').innerHTML=h;
+}
+function entrarPorLink(){
+  var v=$('link-qr').value.trim();
+  if(!v)return;
+  var slug=v;
+  var m=v.match(/igreja\.app\/([a-z0-9-]+)/i);
+  if(m)slug=m[1];
+  slug=slugify(slug);
+  var g=igrejaPorId(slug);
+  if(!g){
+    var l=igrejas();
+    for(var i=0;i<l.length;i++){if(l[i].nome.toLowerCase()===v.toLowerCase())g=l[i];}
+  }
+  if(!g){alert('Não achei essa igreja. Confira o link ou o nome.');return;}
+  fecharCamera();
+  entrarIgreja(g.id);
+}
+var streamCamera=null;
+function abrirScan(){
+  mostrar('tela-scan');
+  $('sem-camera').style.display='none';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    $('sem-camera').style.display='flex';
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(st){
+    streamCamera=st;
+    $('camera').srcObject=st;
+  }).catch(function(){
+    $('sem-camera').style.display='flex';
+  });
+}
+function fecharCamera(){
+  if(streamCamera){streamCamera.getTracks().forEach(function(t){t.stop();});streamCamera=null;}
+  var v=$('camera'); if(v)v.srcObject=null;
+}
+
+/* ===== PERFIL DO CRIADOR + CORES DO TEMA ===== */
+var TEMAS={
+  'Ciano':{c1:'#0891b2',c2:'#22d3ee',c3:'#06b6d4',c4:'#0c4a6e'},
+  'Azul':{c1:'#2563eb',c2:'#60a5fa',c3:'#3b82f6',c4:'#1e3a8a'},
+  'Verde':{c1:'#16a34a',c2:'#4ade80',c3:'#22c55e',c4:'#14532d'},
+  'Roxo':{c1:'#7c3aed',c2:'#a78bfa',c3:'#8b5cf6',c4:'#3b0764'},
+  'Vermelho':{c1:'#dc2626',c2:'#f87171',c3:'#ef4444',c4:'#450a0a'}
+};
+var temaAtual='Ciano';
+function aplicarTema(nome){
+  var t=TEMAS[nome]||TEMAS['Ciano']; temaAtual=nome;
+  var r=document.documentElement.style;
+  r.setProperty('--c1',t.c1); r.setProperty('--c2',t.c2); r.setProperty('--c3',t.c3); r.setProperty('--c4',t.c4);
+  var box=$('temas'); if(box){box.innerHTML=Object.keys(TEMAS).map(function(n){var tt=TEMAS[n];return '<button type="button" onclick="escolherTema(\''+n+'\')" title="'+n+'" style="width:44px;height:44px;border-radius:50%;padding:0;margin:0;background:'+tt.c1+';border:'+(n===temaAtual?'3px solid #062a33':'2px solid #fff')+';box-shadow:0 0 0 1px '+tt.c1+'"></button>';}).join('');}
+}
+function escolherTema(n){aplicarTema(n);}
+function abrirPerfil(){
+  var g=igrejaPorId(igrejaAtual()); if(!g)return;
+  var s=sessao(); if(!s||s.email!==g.donoEmail)return;
+  $('perfil-nome').value=g.nome; $('perfil-cidade').value=g.cidade; $('perfil-endereco').value=g.endereco;
+  $('perfil-pastor').value=g.pastor||''; $('perfil-cargo').value=g.cargo||'Pastor';
+  aplicarTema(g.tema||'Ciano');
+  mostrar('tela-perfil');
+}
+function salvarPerfil(){
+  var g=igrejaPorId(igrejaAtual()); if(!g)return;
+  var s=sessao(); if(!s||s.email!==g.donoEmail)return;
+  var nome=$('perfil-nome').value.trim(), cidade=$('perfil-cidade').value.trim(), endereco=$('perfil-endereco').value.trim(), pastor=$('perfil-pastor').value.trim();
+  if(!nome||!cidade||!endereco||!pastor){$('msg-perfil').textContent='Preencha todos os campos.';return;}
+  g.nome=nome; g.cidade=cidade; g.endereco=endereco; g.pastor=pastor; g.cargo=$('perfil-cargo').value; g.tema=temaAtual;
+  var l=igrejas(); for(var i=0;i<l.length;i++){if(l[i].id===g.id)l[i]=g;}
+  gravar('igreja_igrejas',l);
+  renderIgreja(); mostrar('tela-igreja');
+}
+
+/* ===== LEITURA 365 DIAS (CRONOLÓGICA, COM ENSINAMENTO) ===== */
+var diaLeitura=1;
+function abrirLeitura(d){
+  diaLeitura=Math.min(365,Math.max(1,d||diaAtual()));
+  var pl=leituraDoDia(diaLeitura);
+  $('ler-dia').textContent='Dia '+diaLeitura+' de 365';
+  $('ler-ref').textContent=pl.leitura;
+  $('ler-titulo').textContent=pl.titulo;
+  $('ler-estudo').textContent=pl.estudo;
+  $('ler-ensinamento').textContent=pl.estudo;
+  $('msg-lida').textContent=ler('igreja_lida_'+diaLeitura,'')?'✓ Leitura do dia '+diaLeitura+' já feita.':'';
+  mostrar('tela-leitura');
+}
+function mudarDia(delta){abrirLeitura(diaLeitura+delta);}
+function marcarLida(){
+  gravar('igreja_lida_'+diaLeitura,'sim');
+  $('msg-lida').textContent='✓ Dia '+diaLeitura+' marcado como lido. Amanhã tem mais.';
+}
+
+/* ===== PRÓXIMO CULTO: SEMPRE A ÚLTIMA POSTAGEM DE CULTO ===== */
+function renderProximoCulto(){
+  var g=igrejaPorId(igrejaAtual());
+  if(!g)return;
+  var el=$('proximo-culto'); if(!el)return;
+  var posts=postsDa(g.id);
+  var c=null; for(var i=0;i<posts.length;i++){if(posts[i].cat==='Cultos'){c=posts[i];break;}}
+  el.textContent=c?c.texto+' — '+c.quem:'Nenhum culto publicado ainda.';
+}
+
+/* ===== TELA DA IGREJA ===== */
+var filtroAtual='Todos';
+function entrarIgreja(id){
+  var g=igrejaPorId(id);
+  if(!g)return;
+  gravar('igreja_atual',id);
+  var s=sessao();
+  if(s){
+    var mem=membrosDa(id);
+    var ja=false; for(var i=0;i<mem.length;i++){if(mem[i].email===s.email)ja=true;}
+    if(!ja){
+      mem.push({nome:s.nome,papel:'Ovelha',status:'pendente',email:s.email});
+      gravar('igreja_membros_'+id,mem);
+    }
+  }
+  renderIgreja();
+  mostrar('tela-igreja');
+}
+function trocarIgreja(){irOpcoes();}
+function renderIgreja(){
+  var g=igrejaPorId(igrejaAtual());
+  if(!g)return;
+  var s=sessao();
+  $('voce-igreja').textContent=s?('Logado como '+s.nome):'';
+  aplicarTema(g.tema||'Ciano');
+  $('btn-perfil').style.display=(s&&s.email===g.donoEmail)?'':'none';
+  $('igreja-nome').textContent=g.nome;
+  $('igreja-pastor').textContent=(g.cargo||'Pastor')+' '+g.pastor;
+  $('igreja-cidade').textContent=g.cidade;
+  $('igreja-endereco').textContent=g.endereco;
+  $('igreja-link').textContent=g.link;
+  $('igreja-qr').src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent('https://'+g.link);
+  var d=diaAtual();
+  var pl=leituraDoDia(d);
+  $('leitura-dia').textContent='Dia '+d+' de 365';
+  $('leitura-ref').textContent=pl.leitura;
+  $('leitura-titulo').textContent=pl.titulo;
+  $('leitura-estudo').textContent=pl.estudo;
+  $('diario-dia').textContent='Dia '+d+' · '+pl.leitura;
+  $('diario-texto').value=ler('igreja_diario_'+g.id+'_'+d,'');
+  $('cartao-diario').style.display='none';
+  $('msg-diario').textContent='';
+  renderMural();
+  renderProximoCulto();
+  renderMembros();
+}
+function abrirDiario(){
+  var c=$('cartao-diario');
+  c.style.display=c.style.display==='none'?'':'none';
+}
+function salvarDiario(){
+  var g=igrejaPorId(igrejaAtual());
+  var d=diaAtual();
+  gravar('igreja_diario_'+g.id+'_'+d,$('diario-texto').value);
+  $('msg-diario').textContent='Diário salvo neste aparelho.';
+  $('msg-diario').style.color='#15803d';
+}
+function filtrarMural(f,btn){
+  filtroAtual=f;
+  document.querySelectorAll('#filtros-mural button').forEach(function(b){b.classList.remove('ativo');});
+  if(btn)btn.classList.add('ativo');
+  renderMural();
+}
+function renderMural(){
+  var g=igrejaPorId(igrejaAtual());
+  if(!g)return;
+  var posts=postsDa(g.id).filter(function(p){return filtroAtual==='Todos'||p.cat===filtroAtual;});
+  var h='';
+  if(!posts.length)h='<p class="centro">Nada por aqui ainda.</p>';
+  posts.forEach(function(p){
+    h+='<div class="post"><b>'+esc(p.cat)+'</b><p>'+esc(p.texto)+'</p><div class="quem">'+esc(p.quem)+' · '+esc(p.quando)+'</div></div>';
+  });
+  $('lista-posts').innerHTML=h;
+  renderProximoCulto();
+}
+function adicionarPost(){
+  var g=igrejaPorId(igrejaAtual());
+  var s=sessao();
+  var texto=$('novo-post-texto').value.trim();
+  if(!texto)return;
+  var posts=postsDa(g.id);
+  posts.unshift({cat:$('novo-post-cat').value,texto:texto,quem:s?s.nome:'Membro',quando:'Agora'});
+  gravar('igreja_posts_'+g.id,posts);
+  $('novo-post-texto').value='';
+  renderMural();
+}
+function renderMembros(){
+  var g=igrejaPorId(igrejaAtual());
+  if(!g)return;
+  var s=sessao();
+  var souDono=s&&s.email===g.donoEmail;
+  var mem=membrosDa(g.id);
+  var h='';
+  mem.forEach(function(m,idx){
+    var etiq=m.status==='pendente'?'<span class="etiqueta pendente">AGUARDANDO</span>':(m.papel==='Pastor'?'<span class="etiqueta dono">DONO</span>':'<span class="etiqueta">'+esc(m.papel.toUpperCase())+'</span>');
+    var botoes='';
+    if(souDono&&m.email!==g.donoEmail){
+      if(m.status==='pendente')botoes+='<button class="pequeno verde" onclick="aprovarMembro('+idx+')">Aprovar</button>';
+      botoes+='<button class="pequeno vermelho" onclick="excluirMembro('+idx+')">Excluir</button>';
+    }
+    h+='<div class="papel"><span>'+(m.papel==='Pastor'?'👑 ':m.papel==='Obreiro'?'🛠 ':m.papel==='Discípulo'?'📖 ':'🐑 ')+'<b>'+esc(m.nome)+'</b> · '+esc(m.papel)+'</span><span class="botoes-membro">'+etiq+' '+botoes+'</span></div>';
+  });
+  $('lista-membros').innerHTML=h;
+  $('aviso-membros').textContent=souDono?'Você é o dono desta igreja: só você aprova e exclui membros.':'Só o pastor dono aprova novos membros e exclui quem fizer besteira.';
+}
+function aprovarMembro(idx){
+  var g=igrejaPorId(igrejaAtual());
+  var mem=membrosDa(g.id);
+  mem[idx].status='aprovado';
+  gravar('igreja_membros_'+g.id,mem);
+  renderMembros();
+}
+function excluirMembro(idx){
+  var g=igrejaPorId(igrejaAtual());
+  var mem=membrosDa(g.id);
+  if(!confirm('Excluir '+mem[idx].nome+' da igreja?'))return;
+  mem.splice(idx,1);
+  gravar('igreja_membros_'+g.id,mem);
+  renderMembros();
+}
+
+/* ===== INÍCIO ===== */
+seed();
+try{history.replaceState({tela:'tela-login'},'');}catch(e){}
+if(sessao()){irOpcoes();}else{mostrar('tela-login',false);}
+listarIgrejas();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+</script>
+</body>
+</html>
