@@ -7,7 +7,7 @@ O aplicativo da sua igreja — um só app para muitas igrejas.
 1. **Login** — a pessoa coloca e-mail e senha. A conta é criada no Supabase (igual à Rede/Jarvis): o app manda um e-mail de confirmação de verdade, a pessoa confirma pelo link e entra. Não há resgate de senha: se esquecer a senha, não tem como recuperar. Depois de logada, ela cai direto na tela "O que você quer fazer?".
 2. **Criar a igreja** — abre a aba de perfil da igreja: nome, cidade, endereço, ministério, nome do pastor e o cargo do líder (Pastor Presidente, Pastor, Bispo, Apóstolo, Presbítero, Evangelista ou Missionário). A foto da capa é escolhida da galeria por quem cria a igreja. Para criar é preciso aceitar os termos de uso (tocando em "termos de uso" dá para ler tudo antes de aceitar). Ao salvar, quem criou vira o dono/pastor titular: só ele edita, aprova e exclui, sem aprovação de ninguém. A igreja ganha link (`igreja.app/<nome>`) e QR Code, e ele entra direto na tela da igreja.
 3. **Entrar em uma igreja** — busca pelo nome da igreja ou escaneia o QR Code: a tela de escaneamento abre a câmera (getUserMedia) com o quadro de mira e, abaixo, um campo para colar o link manualmente como alternativa. Ao ler o código ou colar o link, entra direto na igreja.
-4. **Dentro da igreja** — capa com a foto padrão e o nome da igreja (não o nome do app), cidade e endereço; "Leitura de hoje" do plano cronológico de 1 ano com estudo do dia e Diário; tocando em "Continuar leitura" abre a tela de leitura dos 365 dias, organizada em ordem cronológica (não segue o livro, não é aleatória, sempre com ensinamento), com dia anterior/próximo e marcar como lida; o cartão "Próximo culto" mostra sempre a última postagem de culto do mural; Mural (Avisos, Cultos, Eventos, Pedidos de oração) com filtros e publicação; lista de membros com papéis.
+4. **Dentro da igreja** — capa com a foto escolhida da galeria e o nome da igreja (não o nome do app), cidade e endereço; "Leitura de hoje" do plano cronológico de 1 ano com estudo do dia e Diário; tocando em "Continuar leitura" abre a tela de leitura dos 365 dias, organizada em ordem cronológica (não segue o livro, não é aleatória, sempre com ensinamento), com dia anterior/próximo e marcar como lida; o cartão "Próximo culto" mostra sempre a última postagem de culto do mural; Mural (Avisos, Cultos, Eventos, Pedidos de oração) com filtros e publicação; lista de membros com papéis.
 
 ## Plano de leitura (cronológico, não em sequência de livro)
 
@@ -30,9 +30,13 @@ Só quem criou a igreja edita o perfil dela (nome, cidade, endereço, ministéri
 
 O app começa vazio: nenhuma igreja cadastrada. Quem cria a primeira igreja cadastra tudo dentro do app.
 
-## Dados
+## Dados (Supabase — conta por conta)
 
-Tudo local por enquanto (localStorage): contas, igrejas, membros, mural e diário ficam só no aparelho. A sincronização por conta via Supabase vem depois, igual ao Jarvis.
+Nada fica no aparelho: igrejas, membros, mural, diário e leituras marcadas ficam no Supabase, na conta de quem está logado. Se a pessoa sai da conta e entra com outra, vem os dados da outra conta — cada conta só vê os seus dados (diário e leituras marcadas são só da própria conta; o perfil da igreja só o dono edita).
+
+**Antes de testar, rode o SQL uma vez:** abra o arquivo `SUPABASE-IGREJA.sql`, copie tudo e cole no Supabase SQL Editor (mesmo projeto da Rede/Jarvis) e rode. Ele cria as tabelas `igreja_perfis`, `igreja_igrejas`, `igreja_membros`, `igreja_posts`, `igreja_diario` e `igreja_lidas`, com segurança por linha (RLS): igrejas são visíveis para contas logadas, só o dono edita ou apaga; membros só o dono aprova ou exclui; diário e leituras só a própria conta vê.
+
+**Contas antigas:** as contas criadas antes precisam ser criadas de novo dentro do app, porque agora a conta e os dados vivem no Supabase com confirmação por e-mail. Nada do que estava só no aparelho vem junto.
 
 Nenhuma conta pronta: crie sua conta dentro do app.
 
@@ -43,6 +47,7 @@ Azul ciano com azul claro (referência 99Freelas): #0891b2, #22d3ee, #ecfeff, ca
 ## Arquivos
 
 - `index.html` — o app inteiro (telas por JS, sem recarregar a página)
+- `SUPABASE-IGREJA.sql` — tabelas e segurança (RLS) para rodar uma vez no Supabase SQL Editor
 - `manifest.json` — PWA
 - `sw.js` — service worker (cache `igreja-app-v1`)
 - `icon.svg` — ícone da igreja em ciano
